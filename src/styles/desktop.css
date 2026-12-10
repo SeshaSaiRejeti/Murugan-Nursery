@@ -62,6 +62,33 @@
   .masonry__item:hover .frame {
     transform: translateY(-4px);
   }
+
+  /* Photo hover: a slow push-in plus a light sheen sweeping across the glass. The zoom is on
+     the <picture>, so it never fights the scroll parallax running on the <img> itself. */
+  :is(.card__link, .masonry__item, a.frame) picture {
+    transition: transform 1100ms var(--ease-out);
+  }
+
+  :is(.card__link, .masonry__item, a.frame):hover picture {
+    transform: scale(1.045);
+  }
+
+  :is(.card__link, .masonry__item) .frame::after,
+  a.frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.32) 48%, rgba(255, 255, 255, 0.08) 54%, transparent 70%);
+    transform: translateX(-130%);
+  }
+
+  :is(.card__link, .masonry__item):hover .frame::after,
+  a.frame:hover::after {
+    transform: translateX(130%);
+    transition: transform 1100ms var(--ease-out);
+  }
 }
 
 /* ---------- Tablet ---------- */
@@ -777,8 +804,8 @@
     padding: 88px 112px 40px;
   }
 
-  .lightbox__slide img {
-    max-height: calc(100svh - 128px);
+  .lightbox__slide {
+    --max-h: calc(100svh - 128px);
   }
 
   .lightbox__bar {

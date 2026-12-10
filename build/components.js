@@ -35,10 +35,17 @@ export function picture(images, { image, alt, sizes = '100vw', eager = false, vt
     </picture>`;
 }
 
-/** Frame that keeps the photo's own aspect ratio, so nothing is ever cropped. */
-function nativeFrame(images, image, inner, { cls = '', attrs = '' } = {}) {
+/**
+ * Frame that keeps the photo's own aspect ratio, so nothing is ever cropped.
+ * With `href`, the frame itself is the link (opens the photo viewer), keeping layout identical.
+ */
+function nativeFrame(images, image, inner, { cls = '', attrs = '', href = null, label = '' } = {}) {
   const { width, height } = images[image];
-  return html`<div class="frame ${cls}" style="aspect-ratio:${width} / ${height}" ${raw(attrs)}>${inner}</div>`;
+  const style = `aspect-ratio:${width} / ${height}`;
+  if (href) {
+    return html`<a class="frame ${cls}" style="${style}" href="${href}" aria-label="${label}" ${raw(attrs)}>${inner}</a>`;
+  }
+  return html`<div class="frame ${cls}" style="${style}" ${raw(attrs)}>${inner}</div>`;
 }
 
 /* ---------- Contact links ---------- */
@@ -219,8 +226,13 @@ const galleryPreview = (ctx) => html`<div class="masonry">${galleryItems(ctx, ct
 function homeImage(ctx, { slot, sizes = '(max-width: 560px) 100vw, 560px', eager = false, parallax = false, clip = 'up', cls = '' }) {
   const img = ctx.home[slot];
   const inner = picture(ctx.images, { image: img.image, alt: img.alt, sizes, eager });
-  const attrs = `data-clip="${clip}"${parallax ? ' data-parallax' : ''}`;
-  return nativeFrame(ctx.images, img.image, inner, { cls: `frame--clip ${cls}`, attrs });
+  const attrs = `data-clip="${clip}"${parallax ? ' data-parallax' : ''} data-lightbox="photo-${slot}"`;
+  return nativeFrame(ctx.images, img.image, inner, {
+    cls: `frame--clip ${cls}`,
+    attrs,
+    href: largeImageUrl(ctx.images, img.image),
+    label: `View photo: ${img.alt}`,
+  });
 }
 
 const homeCaption = (ctx, { slot }) => ctx.home[slot].caption ?? '';

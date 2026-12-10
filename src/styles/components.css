@@ -124,6 +124,7 @@
 
 .frame {
   position: relative;
+  display: block;
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--paper-2);
@@ -864,9 +865,16 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(10, 18, 13, 0.99);
+  background: transparent;
   color: var(--cream);
   overscroll-behavior: contain;
+}
+
+/* The dark backdrop is its own layer so it can fade while the photo flies in from the page. */
+.lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 18, 13, 0.99);
 }
 
 .lightbox::backdrop {
@@ -874,6 +882,7 @@
 }
 
 .lightbox__track {
+  position: relative;
   display: flex;
   height: 100%;
   overflow-x: auto;
@@ -886,11 +895,13 @@
 }
 
 .lightbox__slide {
+  --max-h: calc(100svh - 110px - var(--safe-b));
   flex: 0 0 100%;
   display: grid;
   place-items: center;
   padding: 72px 12px calc(28px + var(--safe-b));
   scroll-snap-align: center;
+  will-change: transform, opacity;
 }
 
 .lightbox__slide picture {
@@ -898,11 +909,13 @@
 }
 
 .lightbox__slide img {
-  width: auto;
+  /* Sized from the photo's ratio (--r, set in JS) so the box is known before the file loads:
+     the fly-in animation needs the final position immediately. */
+  width: min(100%, calc(var(--max-h) * var(--r, 0.75)));
   height: auto;
-  max-width: 100%;
-  max-height: calc(100svh - 110px - var(--safe-b));
+  aspect-ratio: var(--r, 0.75);
   border-radius: var(--radius-s);
+  background: center / cover no-repeat;
 }
 
 .lightbox__bar {
