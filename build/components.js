@@ -17,22 +17,39 @@ export function configureBase(base) {
 const link = (path) => BASE + path.replace(/^\//, '');
 
 const productUrl = (slug) => link(`/products/${slug}.html`);
+/** Grid photos in the first two rows (two per row on phones) are fetched without waiting. */
+const FIRST_SCREEN_ITEMS = 4;
 const largeImageUrl = (images, key) => link(`/images/${key}-${images[key].widths.at(-1)}.jpg`);
+
+// How soon a photo is fetched: 'high' for the main photo of a page (fetched first),
+// 'eager' for others on the first screen, 'lazy' (default) for photos further down.
+const LOADING = {
+  high: raw('loading="eager" fetchpriority="high"'),
+  eager: raw('loading="eager"'),
+  lazy: raw('loading="lazy"'),
+};
+// Marks the photo as arrived so it fades in over its blurred preview (see .frame in components.css).
+const ON_LOAD = raw(`onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')"`);
 
 /**
  * Responsive <picture> (AVIF → WebP → JPEG). width/height come from the image manifest,
  * so the browser reserves the exact box before the file arrives (no layout shift).
+ * A tiny blurred preview of the photo (inline, ~300 bytes) shows until the photo loads.
  */
-export function picture(images, { image, alt, sizes = '100vw', eager = false, vtName = null }) {
+export function picture(images, { image, alt, sizes = '100vw', priority = 'lazy', vtName = null }) {
   const meta = images[image];
   const set = (ext) => meta.widths.map((w) => `/images/${image}-${w}.${ext} ${w}w`).join(', ');
   const fallback = meta.widths.includes(960) ? 960 : meta.widths.at(-1);
-  const loading = eager ? raw('loading="eager" fetchpriority="high"') : raw('loading="lazy"');
+  const loading = LOADING[priority];
   const vt = vtName ? raw(` style="view-transition-name:${vtName}"`) : '';
-  return html`<picture>
+  const preview = meta.placeholder ? raw(` style="background-image:url(${meta.placeholder})"`) : '';
+  // A page's main photo is drawn as soon as it arrives (no fade), so it shows sooner and the
+  // card-to-page photo morph always has a picture to move.
+  const shown = priority === 'high' ? raw(' class="is-loaded"') : '';
+  return html`<picture${preview}>
       <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">
       <source type="image/webp" srcset="${set('webp')}" sizes="${sizes}">
-      <img src="/images/${image}-${fallback}.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${meta.width}" height="${meta.height}" alt="${alt}" ${loading} decoding="async"${vt}>
+      <img src="/images/${image}-${fallback}.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${meta.width}" height="${meta.height}" alt="${alt}"${shown} ${loading} decoding="async" ${ON_LOAD}${vt}>
     </picture>`;
 }
 
@@ -138,11 +155,11 @@ function badge(site, key) {
   return html`<span class="badge badge--${a.tone}"><span class="badge__dot"></span>${a.label}</span>`;
 }
 
-function productCard(ctx, p, { sizes = '(max-width: 560px) 46vw, (min-width: 1024px) 400px, 260px', vt = true } = {}) {
+function productCard(ctx, p, { sizes = '(max-width: 560px) 46vw, (min-width: 1024px) 400px, 260px', vt = true, priority = 'lazy' } = {}) {
   const ph = p.photos[0];
   return html`<article class="card" data-reveal>
     <a class="card__link" href="${productUrl(p.slug)}" data-press>
-      <div class="frame frame--mat">${picture(ctx.images, { image: ph.image, alt: ph.alt, sizes, vtName: vt ? `p-${p.slug}` : null })}</div>
+      <div class="frame frame--mat">${picture(ctx.images, { image: ph.image, alt: ph.alt, sizes, priority, vtName: vt ? `p-${p.slug}` : null })}</div>
       <div class="card__body">
         ${badge(ctx.site, p.availability)}
         <h3 class="card__title">${p.name}</h3>
@@ -167,7 +184,8 @@ function featuredProducts(ctx) {
 }
 
 function productGrid(ctx) {
-  return html`<ul class="grid" role="list">${ctx.products.map((p) => html`<li>${productCard(ctx, p)}</li>`)}</ul>`;
+  // The first row is on screen straight away, so it shouldn't wait for lazy loading.
+  return html`<ul class="grid" role="list">${ctx.products.map((p, i) => html`<li>${productCard(ctx, p, { priority: i < FIRST_SCREEN_ITEMS ? 'eager' : 'lazy' })}</li>`)}</ul>`;
 }
 
 const productCount = (ctx) => String(ctx.products.length);
@@ -182,7 +200,7 @@ function productDetail(ctx) {
   const { site, images } = ctx;
   const slides = p.photos.map(
     (ph, i) => html`<a class="carousel__slide frame frame--mat" href="${largeImageUrl(images, ph.image)}" data-lightbox="product" aria-label="Open photo ${i + 1} of ${p.photos.length}">
-        ${picture(images, { image: ph.image, alt: ph.alt, sizes: '(max-width: 560px) 100vw, (min-width: 1024px) 600px, 560px', eager: i === 0, vtName: i === 0 ? `p-${p.slug}` : null })}
+        ${picture(images, { image: ph.image, alt: ph.alt, sizes: '(max-width: 560px) 100vw, (min-width: 1024px) 600px, 560px', priority: i === 0 ? 'high' : 'lazy', vtName: i === 0 ? `p-${p.slug}` : null })}
       </a>`,
   );
   const dots = p.photos.length > 1
@@ -214,15 +232,15 @@ function productDetail(ctx) {
 
 /* ---------- Gallery & images ---------- */
 
-function galleryItems(ctx, items, group) {
-  return items.map((g) =>
+function galleryItems(ctx, items, group, { firstScreen = false } = {}) {
+  return items.map((g, i) =>
     html`<a class="masonry__item" href="${largeImageUrl(ctx.images, g.image)}" data-lightbox="${group}" data-reveal>
-      ${nativeFrame(ctx.images, g.image, picture(ctx.images, { image: g.image, alt: g.alt, sizes: '(max-width: 560px) 48vw, (min-width: 1024px) 420px, 270px' }), { cls: 'frame--clip' })}
+      ${nativeFrame(ctx.images, g.image, picture(ctx.images, { image: g.image, alt: g.alt, sizes: '(max-width: 560px) 48vw, (min-width: 1024px) 420px, 270px', priority: firstScreen && i < FIRST_SCREEN_ITEMS ? 'eager' : 'lazy' }), { cls: 'frame--clip' })}
     </a>`,
   );
 }
 
-const galleryGrid = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.gallery, 'gallery')}</div>`;
+const galleryGrid = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.gallery, 'gallery', { firstScreen: true })}</div>`;
 /** Home page gallery: photos ticked "Show on home page" (first four), else the first four. */
 function galleryPreview(ctx) {
   const picked = ctx.gallery.filter((g) => g.home);
@@ -261,7 +279,7 @@ function certificates(ctx) {
 // LCP hero image so it is painted immediately and only the edges animate).
 function homeImage(ctx, { slot, sizes = '(max-width: 560px) 100vw, 560px', eager = false, parallax = false, clip = 'up', cls = '' }) {
   const img = ctx.home[slot];
-  const inner = picture(ctx.images, { image: img.image, alt: img.alt, sizes, eager });
+  const inner = picture(ctx.images, { image: img.image, alt: img.alt, sizes, priority: eager ? 'high' : 'lazy' });
   const attrs = `data-clip="${clip}"${parallax ? ' data-parallax' : ''} data-lightbox="photo-${slot}"`;
   return nativeFrame(ctx.images, img.image, inner, {
     cls: `frame--clip ${cls}`,

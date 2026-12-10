@@ -226,14 +226,15 @@ export function removeWithUndo(list, index, { message, refresh, beforeRestore })
   });
 }
 
-/** A photo that falls back to the next source if one isn't available yet. */
+/** A photo that falls back to the next source if one isn't available yet. Shimmers while loading. */
 export function photo(sources, { alt = '', className = 'thumb' } = {}) {
-  const img = h('img', { class: className, alt, loading: 'lazy', decoding: 'async' });
+  const img = h('img', { class: `${className} is-loading`, alt, loading: 'lazy', decoding: 'async' });
   let index = 0;
+  img.addEventListener('load', () => img.classList.remove('is-loading'));
   img.addEventListener('error', () => {
     index += 1;
     if (index < sources.length) img.src = sources[index];
-    else img.classList.add('thumb--missing');
+    else img.classList.replace('is-loading', 'thumb--missing');
   });
   img.src = sources[0];
   return img;

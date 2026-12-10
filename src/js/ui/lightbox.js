@@ -18,10 +18,12 @@ function buildSlide(trigger) {
   slide.className = 'lightbox__slide';
   const thumb = trigger.querySelector('img');
   const picture = trigger.querySelector('picture').cloneNode(true);
+  picture.style.backgroundImage = ''; // the slide shows the sharper page thumbnail instead (below)
   picture.querySelectorAll('source, img').forEach((node) => node.setAttribute('sizes', '100vw'));
   const img = picture.querySelector('img');
   img.removeAttribute('style'); // drop view-transition-name: names must stay unique per page
   img.loading = 'eager';
+  img.classList.add('is-loaded'); // the viewer has its own loading look
   // Known ratio = known box before the large file arrives (needed for the fly-in).
   img.style.setProperty('--r', String(Number(img.getAttribute('width')) / Number(img.getAttribute('height'))));
   // Show the already-loaded thumbnail underneath until the large photo has downloaded.

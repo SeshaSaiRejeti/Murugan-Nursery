@@ -2,7 +2,8 @@
 // responsive AVIF/WebP/JPEG files.
 // Photos are only resized, never cropped, filtered or recoloured, so the work is shown exactly as photographed.
 // Writes src/generated/images.json (intrinsic width/height per image) so every <img> can reserve
-// its space before load (CLS = 0).
+// its space before load (CLS = 0), plus a tiny blurred preview shown while the photo loads.
+// The preview is ~16 px wide (a few hundred bytes), so it can sit inside the HTML itself.
 //
 // Unchanged photos are skipped: each source's content hash is recorded in public/images/.hashes.json
 // (content, not file dates, because a fresh git checkout resets dates). CI caches public/images.
@@ -47,7 +48,9 @@ async function optimizeOne(file, hashes) {
     }
   }
   hashes[name] = hash;
-  return [name, { width, height, widths }];
+  // Made from the smallest output (quick to decode), at the photo's own shape.
+  const preview = await sharp(join(OUT_DIR, `${name}-${widths[0]}.webp`)).resize({ width: 16 }).webp({ quality: 40 }).toBuffer();
+  return [name, { width, height, widths, placeholder: `data:image/webp;base64,${preview.toString('base64')}` }];
 }
 
 await mkdir(OUT_DIR, { recursive: true });

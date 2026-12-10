@@ -5,8 +5,10 @@ export const UPLOADS_DIR = 'src/assets/uploads';
 export const UPLOADS_URL = '/uploads/';
 export const MANIFEST = 'src/generated/images.json';
 
-/** Widths the optimiser makes of every photo; the smallest doubles as the console's thumbnail. */
-export const IMAGE_WIDTHS = [480, 960, 1600];
+/** Widths the optimiser makes of every photo; the smallest doubles as the console's thumbnail.
+ *  Close steps let each phone download a file near the size it shows (a 3x phone showing a
+ *  photo full width needs ~1170 px: it gets 1280, not 1600). */
+export const IMAGE_WIDTHS = [480, 720, 960, 1280, 1600];
 export const THUMB_WIDTH = IMAGE_WIDTHS[0];
 
 export function imageKey(fileOrPath) {
