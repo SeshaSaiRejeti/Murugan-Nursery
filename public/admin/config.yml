@@ -52,8 +52,13 @@ collections:
     delete: true
     identifier_field: name
     slug: '{{slug}}'
-    summary: '{{name}} · {{height}}'
-    sortable_fields: [added, name]
+    summary: '{{name}}'
+    thumbnail: photos.*
+    sortable_fields:
+      fields: [added, name]
+      default:
+        field: added
+        direction: descending
     fields:
       - name: name
         label: Product name
