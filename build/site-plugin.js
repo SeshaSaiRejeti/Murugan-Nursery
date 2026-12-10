@@ -7,12 +7,16 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { resolve, relative, sep } from 'node:path';
 import { loadContent } from './data.js';
 import { extractPageMeta, renderTemplate } from './template.js';
-import { blocks } from './components.js';
+import { blocks, configureBase } from './components.js';
 
 const ROOT = process.cwd();
 const STATIC_PAGES = ['index', 'products', 'custom-creations', 'gallery', 'about'];
 const PRODUCT_DIR = resolve(ROOT, 'products');
 const PRODUCT_TEMPLATE = resolve(ROOT, 'src/templates/product.html');
+// Preview deployments (e.g. GitHub Pages before launch) set SITE_NOINDEX=1 so search engines
+// don't index placeholder content.
+const NOINDEX = process.env.SITE_NOINDEX === '1';
+let base = '/';
 const WATCHED_DIRS = ['src/data', 'src/partials', 'src/templates'].map((d) => resolve(ROOT, d));
 
 function generateProductPages(content) {
@@ -33,7 +37,8 @@ function urlPathFor(filename) {
 function buildContext(content, meta, urlPath) {
   const { site } = content;
   const page = { ...meta, path: urlPath };
-  const ctx = { ...content, page };
+  const ctx = { ...content, page, base };
+  page.robots = NOINDEX ? 'noindex, nofollow' : 'index, follow';
   if (meta.id === 'product') {
     const product = content.products.find((p) => p.slug === meta.slug);
     if (!product) throw new Error(`[site] no product with slug "${meta.slug}"`);
@@ -74,6 +79,11 @@ export function sitePages() {
       return { build: { rolldownOptions: { input } } };
     },
 
+    configResolved(config) {
+      base = config.base;
+      configureBase(base);
+    },
+
     transformIndexHtml: {
       order: 'pre',
       handler: (html, ctx) => renderPage(html, ctx.filename),
@@ -100,7 +110,9 @@ export function sitePages() {
       this.emitFile({
         type: 'asset',
         fileName: 'robots.txt',
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${content.site.url}/sitemap.xml\n`,
+        source: NOINDEX
+          ? 'User-agent: *\nDisallow: /\n'
+          : `User-agent: *\nAllow: /\n\nSitemap: ${content.site.url}/sitemap.xml\n`,
       });
     },
   };

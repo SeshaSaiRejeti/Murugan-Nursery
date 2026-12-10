@@ -7,8 +7,16 @@ import { html, raw } from './html.js';
 export const icon = (name, cls = 'icon') =>
   html`<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
 
-const productUrl = (slug) => `/products/${slug}.html`;
-const largeImageUrl = (images, key) => `/images/${key}-${images[key].widths.at(-1)}.jpg`;
+// Site base path ("/" locally, "/<repo>/" on GitHub Pages), set once by the Vite plugin.
+// Vite rewrites image/script URLs in HTML itself; only links (<a href>) need it applied here.
+let BASE = '/';
+export function configureBase(base) {
+  BASE = base.endsWith('/') ? base : `${base}/`;
+}
+const link = (path) => BASE + path.replace(/^\//, '');
+
+const productUrl = (slug) => link(`/products/${slug}.html`);
+const largeImageUrl = (images, key) => link(`/images/${key}-${images[key].widths.at(-1)}.jpg`);
 
 /**
  * Responsive <picture> (AVIF → WebP → JPEG). width/height come from the image manifest,
@@ -107,7 +115,7 @@ const NAV = [
 function nav(ctx, { variant = 'menu' } = {}) {
   const active = ctx.page.id === 'product' ? 'products' : ctx.page.id;
   return html`<ul class="nav nav--${variant}">${NAV.map(
-    (item, i) => html`<li><a href="${item.href}"${item.id === active ? raw(' aria-current="page"') : ''}>
+    (item, i) => html`<li><a href="${link(item.href)}"${item.id === active ? raw(' aria-current="page"') : ''}>
       ${variant === 'menu' ? html`<span class="nav__num">0${i + 1}</span>` : ''}<span class="nav__label">${item.label}</span></a></li>`,
   )}</ul>`;
 }
