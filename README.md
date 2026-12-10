@@ -36,8 +36,10 @@ edit is invalid (a missing photo, an empty name), the build stops with a plain m
 - Each product gets its own page at `/products/<file-name>.html`.
 
 **Signing in.** The owner needs write access to the repository.
-- *Now:* "Sign In Using Access Token" with a fine-grained GitHub token limited to this repository, with
-  Contents: Read and write. It is remembered in that browser.
+- *Now:* a fine-grained GitHub token limited to this repository, with Contents: Read and write. Send the owner a
+  one-tap login link, `https://seshasairejeti.github.io/Murugan-Nursery/admin/#login=<token>`. Opening it saves the
+  token on that device and removes it from the address bar (see `public/admin/index.html`). Pasting the token into
+  "Sign In Using Access Token" does the same. To cut off access, revoke the token on GitHub.
 - *Later (optional):* a GitHub OAuth app plus the free [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth)
   Cloudflare Worker. Then set `auth_methods: [oauth, token]` and `base_url: <worker URL>` under `backend`.
 
