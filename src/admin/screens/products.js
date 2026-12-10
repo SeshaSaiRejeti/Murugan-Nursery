@@ -26,7 +26,7 @@ export function productList(ctx) {
 
   const el = screen(
     { title: 'Products', intro: `Newest first. The first ${RECENT_COUNT} also show on your home page under "Recent creations". Tap a product to change it.` },
-    button('Add a new product', { tone: 'primary', size: 'big', iconName: 'plus', onClick: () => ctx.navigate('#/product/new') }),
+    button('Add a new product', { tone: 'primary', size: 'big', icon: 'plus', onClick: () => ctx.navigate('#/product/new') }),
     h('div', { class: 'rows' }, rows),
   );
   return { el };

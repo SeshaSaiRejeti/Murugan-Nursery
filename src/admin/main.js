@@ -1,11 +1,10 @@
 // The owner's console: sign in, load the website's content, and show the screens.
 import './admin.css';
 import { REPO, BRANCH } from './config.js';
-import { GitHubRepo } from './github.js';
-import { ContentStore } from './store.js';
+import { GitHubRepo, describeError } from './github.js';
+import { ContentStore, CONTENT_FOLDERS } from './store.js';
 import { DeployWatcher } from './deploy.js';
 import { Router } from './router.js';
-import { explain } from './saving.js';
 import { ask } from './ui.js';
 import { loginScreen, messageScreen, loadingScreen } from './screens/login.js';
 import { dashboard } from './screens/dashboard.js';
@@ -59,7 +58,7 @@ async function signOut() {
 
 async function start(problem) {
   session?.router.stop();
-  session?.deploy.stop();
+  session?.deploy.pause();
   session = null;
   const code = savedCode();
   if (!code) {
@@ -68,25 +67,26 @@ async function start(problem) {
   }
 
   show(loadingScreen('Opening your website editor…'));
-  const repo = new GitHubRepo({ repo: REPO, branch: BRANCH, token: code });
+  const repo = new GitHubRepo({ repo: REPO, branch: BRANCH, token: code, watched: CONTENT_FOLDERS });
   const store = new ContentStore(repo);
   try {
     await repo.checkAccess();
     await store.load();
   } catch (error) {
     console.error(error);
-    if (error.kind === 'auth' || error.kind === 'notfound') {
+    if (error.kind === 'login' || error.kind === 'not-allowed') {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem('sveltia-cms.user');
-      start('This login no longer works. Ask your website developer for a new login link.');
+      start(error.kind === 'login' ? 'This login no longer works. Ask your website developer for a new login link.' : describeError(error));
       return;
     }
-    show(messageScreen({ title: 'Could not open the editor', message: error.kind ? explain(error) : error.message, actionLabel: 'Try again', onAction: () => start() }));
+    show(messageScreen({ title: 'Could not open the editor', message: error.kind ? describeError(error) : error.message, actionLabel: 'Try again', onAction: () => start() }));
     return;
   }
 
   const deploy = new DeployWatcher(repo);
-  const ctx = { store, deploy, handoff: {}, signOut, navigate: (hash, options) => router.navigate(hash, options) };
+  /** What every screen gets. Screens return { el, isDirty? } (see router.js). */
+  const ctx = { store, deploy, handoff: {}, signOut, reload: () => start(), navigate: (hash, options) => router.navigate(hash, options) };
   const router = new Router(app, [
     [/^#\/?$/, () => dashboard(ctx)],
     [/^#\/products$/, () => productList(ctx)],

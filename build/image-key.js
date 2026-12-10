@@ -5,6 +5,10 @@ export const UPLOADS_DIR = 'src/assets/uploads';
 export const UPLOADS_URL = '/uploads/';
 export const MANIFEST = 'src/generated/images.json';
 
+/** Widths the optimiser makes of every photo; the smallest doubles as the console's thumbnail. */
+export const IMAGE_WIDTHS = [480, 960, 1600];
+export const THUMB_WIDTH = IMAGE_WIDTHS[0];
+
 export function imageKey(fileOrPath) {
   const file = String(fileOrPath).split('/').pop();
   return file

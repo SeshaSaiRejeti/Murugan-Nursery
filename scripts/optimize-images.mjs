@@ -10,12 +10,12 @@ import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { readdir, mkdir, writeFile, readFile, access, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { imageKey, UPLOADS_DIR, MANIFEST } from '../build/image-key.js';
+import { imageKey, UPLOADS_DIR, MANIFEST, IMAGE_WIDTHS } from '../build/image-key.js';
 
 const SRC_DIR = UPLOADS_DIR;
 const OUT_DIR = 'public/images';
 const HASHES = join(OUT_DIR, '.hashes.json');
-const WIDTHS = [480, 960, 1600];
+const WIDTHS = IMAGE_WIDTHS;
 const FORMATS = {
   avif: (img) => img.avif({ quality: 52, effort: 6 }),
   webp: (img) => img.webp({ quality: 74 }),

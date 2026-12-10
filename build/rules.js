@@ -1,6 +1,7 @@
 // Content rules shared by the site build (build/data.js, build/components.js) and the owner's
 // console (src/admin/). Pure functions and constants only, so both Node and the browser can
 // import this file. Change a rule here and both sides follow.
+import { UPLOADS_URL } from './image-key.js';
 
 /** The four availability choices, with the wording and badge colour shown on the site. */
 export const AVAILABILITY = {
@@ -43,6 +44,31 @@ export function slugify(value) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 }
+
+/**
+ * Every photo the content refers to, as "/uploads/<file>" paths. It looks through all values
+ * rather than a list of field names, so a photo field added later is found automatically.
+ * The console deletes uploads that are not in this set, so it must never miss one.
+ */
+export function photoUrlsIn(...values) {
+  const found = new Set();
+  const walk = (value) => {
+    if (typeof value === 'string') {
+      if (value.startsWith(UPLOADS_URL)) found.add(value);
+    } else if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+  };
+  values.forEach(walk);
+  return found;
+}
+
+/** A product photo entry, stored either as "/uploads/x.jpg" or as { photo: "/uploads/x.jpg" }. */
+export const photoUrl = (entry) => (typeof entry === 'string' ? entry : entry?.photo ?? '');
+
+const addedTime = (added) => (typeof added === 'number' ? added : Date.parse(added) || 0);
+
+/** The order products are shown in, everywhere: newest first, then by name. */
+export const newestFirst = (a, b) => addedTime(b.added) - addedTime(a.added) || text(a.name).localeCompare(text(b.name));
 
 /** Product descriptions keep paragraphs apart with an empty line. */
 export function paragraphs(value) {

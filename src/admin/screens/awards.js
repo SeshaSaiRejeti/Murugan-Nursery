@@ -3,7 +3,7 @@ import { text } from '../../../build/rules.js';
 import { photoSources } from '../photos.js';
 import { photosFromPhone, addPhotosButton } from '../pickers.js';
 import { saveChanges } from '../saving.js';
-import { h, button, field, textInput, textArea, saveBar, screen, card, photo, reportProblems, toast } from '../ui.js';
+import { h, button, field, textInput, textArea, saveBar, screen, card, photo, reportProblems, toast, removeWithUndo } from '../ui.js';
 
 export function awardsEditor(ctx) {
   const { store } = ctx;
@@ -39,13 +39,8 @@ export function awardsEditor(ctx) {
             button('Remove', {
               size: 'small',
               tone: 'danger',
-              iconName: 'trash',
-              onClick: () => {
-                const [removed] = draft.certificates.splice(index, 1);
-                render();
-                changed();
-                toast('Certificate removed.', { action: { label: 'Undo', run: () => { draft.certificates.splice(index, 0, removed); render(); changed(); } } });
-              },
+              icon: 'trash',
+              onClick: () => removeWithUndo(draft.certificates, index, { message: 'Certificate removed.', refresh: () => { render(); changed(); } }),
             }),
           ),
         ),

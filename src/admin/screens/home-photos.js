@@ -38,7 +38,7 @@ export function homePhotosEditor(ctx) {
         'div',
         { class: 'button-pair' },
         button('From my phone', {
-          iconName: 'camera',
+          icon: 'camera',
           onClick: async () => {
             const [added] = await photosFromPhone('home', { multiple: false });
             if (!added) return;
@@ -47,7 +47,7 @@ export function homePhotosEditor(ctx) {
           },
         }),
         button('From my website', {
-          iconName: 'grid',
+          icon: 'grid',
           onClick: async () => {
             const url = await photoFromWebsite(store, pending);
             if (url) use(url, store.captionFor(url));

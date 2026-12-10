@@ -1,6 +1,6 @@
 // Photos from the owner's phone: shrunk in the browser before upload (never cropped or
 // filtered), and shown as thumbnails while editing.
-import { imageKey } from '../../build/image-key.js';
+import { imageKey, THUMB_WIDTH } from '../../build/image-key.js';
 import { slugify } from '../../build/rules.js';
 import { REPO, BRANCH, SITE_ROOT, UPLOADS_DIR, UPLOADS_URL } from './config.js';
 
@@ -119,5 +119,5 @@ export function photoSources(url, pending) {
   const local = pending?.find((p) => p.url === url);
   if (local) return [local.preview];
   const file = url.split('/').pop();
-  return [`${SITE_ROOT}images/${imageKey(file)}-480.webp`, `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${UPLOADS_DIR}/${file}`];
+  return [`${SITE_ROOT}images/${imageKey(file)}-${THUMB_WIDTH}.webp`, `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${UPLOADS_DIR}/${file}`];
 }

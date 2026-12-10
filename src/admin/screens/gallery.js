@@ -3,7 +3,7 @@ import { HOME_GALLERY_COUNT } from '../../../build/rules.js';
 import { photoSources } from '../photos.js';
 import { photosFromPhone, preparePicked, addPhotosButton } from '../pickers.js';
 import { saveChanges } from '../saving.js';
-import { h, icon, button, textArea, saveBar, screen, photo, toast } from '../ui.js';
+import { h, icon, button, textArea, saveBar, screen, photo, toast, removeWithUndo } from '../ui.js';
 
 export function galleryEditor(ctx) {
   const { store } = ctx;
@@ -70,18 +70,19 @@ export function galleryEditor(ctx) {
                 icon('star', { filled: item.show_on_home }),
                 h('span', null, item.show_on_home ? 'On home page' : 'Put on home page'),
               ),
-              button('Up', { size: 'small', iconName: 'up', disabled: index === 0, onClick: () => move(index, index - 1), 'aria-label': `Move photo ${index + 1} up` }),
-              button('Down', { size: 'small', iconName: 'down', disabled: index === draft.photos.length - 1, onClick: () => move(index, index + 1), 'aria-label': `Move photo ${index + 1} down` }),
+              button('Up', { size: 'small', icon: 'up', disabled: index === 0, onClick: () => move(index, index - 1), 'aria-label': `Move photo ${index + 1} up` }),
+              button('Down', { size: 'small', icon: 'down', disabled: index === draft.photos.length - 1, onClick: () => move(index, index + 1), 'aria-label': `Move photo ${index + 1} down` }),
               button('Remove', {
                 size: 'small',
                 tone: 'danger',
-                iconName: 'trash',
-                onClick: () => {
-                  const [removed] = draft.photos.splice(index, 1);
-                  render();
-                  changed();
-                  toast('Photo removed.', { action: { label: 'Undo', run: () => { draft.photos.splice(index, 0, removed); render(); changed(); } } });
-                },
+                icon: 'trash',
+                onClick: () =>
+                  removeWithUndo(draft.photos, index, {
+                    message: 'Photo removed.',
+                    refresh: () => { render(); changed(); },
+                    // Don't go over the home page limit if another photo took its place meanwhile.
+                    beforeRestore: (item) => { if (item.show_on_home && draft.photos.filter((p) => p.show_on_home).length >= HOME_GALLERY_COUNT) item.show_on_home = false; },
+                  }),
               }),
             ),
           ),

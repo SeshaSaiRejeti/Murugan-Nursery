@@ -16,35 +16,39 @@ npm run preview   # serve dist/ locally
 ## Editing content: the console
 
 The owner edits everything at **`/admin/`** (for example
-`https://seshasairejeti.github.io/Murugan-Nursery/admin/`). It runs [Sveltia CMS](https://sveltiacms.app), which is free
-and needs no server. Each save is a commit to `main`, and GitHub Actions rebuilds the site within a few minutes. If an
-edit is invalid (a missing photo, an empty name), the build stops with a plain message and the previous version stays live.
+`https://seshasairejeti.github.io/Murugan-Nursery/admin/`). It's a small, phone-first editor built for this site:
+big buttons, plain words, no technical terms. Each save becomes one commit on `main`, and GitHub Actions rebuilds
+the site in about a minute. The console shows "Updating…" until the new build is live, by checking
+`version.json`, which the build writes.
 
-| In the console | File |
+| Console screen | File |
 |---|---|
-| Products (name, availability, height, description, photos, date added) | `src/content/products/*.json` |
-| Website → Home page photos | `src/content/home.json` |
-| Website → Gallery (order, captions, "show on home page") | `src/content/gallery.json` |
-| Website → Achievements & records, certificate photos | `src/content/achievements.json` |
-| Website → Business & contact details, social links | `src/content/settings.json` |
+| Products (photos, name, availability, height, description) | `src/content/products/*.json` |
+| Gallery (photos, captions, order, "on home page") | `src/content/gallery.json` |
+| Home page pictures | `src/content/home.json` |
+| Phone, WhatsApp & address, social links | `src/content/settings.json` |
+| Awards & certificates | `src/content/achievements.json` |
 
-- Console settings: `public/admin/config.yml`. Field names must match `build/data.js`.
-- Uploaded photos go to `src/assets/uploads/` (shrunk to at most 2400 px WebP in the browser first). The build makes
-  AVIF/WebP/JPEG sizes from them. Photos are resized only, never cropped or edited.
-- "Recent creations" on the home page shows the 4 newest products by date added.
-- Availability values: `available`, `limited`, `unavailable`, `made-to-order`.
-- Each product gets its own page at `/products/<file-name>.html`.
+- **Code:**
+  - `admin/index.html` is the page and `src/admin/` holds the code: the screens are in `screens/`, GitHub access is
+    in `github.js`, and loading and saving are in `store.js`.
+  - Rules shared with the build (availability labels, counts, phone and link checks) live in `build/rules.js`.
+    Photo naming lives in `build/image-key.js`.
+- **Checks before saving:** every save checks the form first. Problems are explained in plain words, and the first
+  one is scrolled to, highlighted and focused. The build re-checks everything (`build/data.js`), so a bad edit never
+  goes live.
+- **Photos:** uploads are shrunk in the browser to at most 2400 px WebP, never cropped. They're stored in
+  `src/assets/uploads/`, and the build makes AVIF/WebP/JPEG sizes from them. A photo that nothing uses any more is
+  deleted in the same commit.
+- **Home page:** "Recent creations" shows the 4 newest products by date added.
 
-**Signing in.** The owner needs write access to the repository.
-- *Now:* a fine-grained GitHub token limited to this repository, with Contents: Read and write. Send the owner a
-  one-tap login link, `https://seshasairejeti.github.io/Murugan-Nursery/admin/#login=<token>`. Opening it saves the
-  token on that device and removes it from the address bar (see `public/admin/index.html`). Pasting the token into
-  "Sign In Using Access Token" does the same. To cut off access, revoke the token on GitHub.
-- *Later (optional):* a GitHub OAuth app plus the free [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth)
-  Cloudflare Worker. Then set `auth_methods: [oauth, token]` and `base_url: <worker URL>` under `backend`.
+**Signing in.** Create a fine-grained GitHub token for this repository only, with Contents: Read and write. Adding
+Actions: Read is optional and lets the console report failed builds. Send the owner the login link
+`https://seshasairejeti.github.io/Murugan-Nursery/admin/#login=<token>`. Opening it once keeps the phone signed in
+and removes the token from the address bar. To cut off access, revoke the token on GitHub.
 
-**Editing locally:** run `npm run dev`, open `http://localhost:5173/admin/index.html` in Chrome or Edge, choose
-"Work with Local Repository" and pick this folder.
+**Developing the console:** run `npm run dev` and open `http://localhost:5173/admin/`. The local console still
+reads and saves the real repository on GitHub.
 
 ## Fonts and brand
 
@@ -75,5 +79,5 @@ edit is invalid (a missing photo, an empty name), the build stops with a plain m
 ## Before launch
 
 In the console: replace the placeholder phone, WhatsApp and email, add social links and record details, and confirm
-product names, heights and availability. When a domain is bought, update "Website address" and `site_url` in
-`public/admin/config.yml`, and remove `SITE_NOINDEX` from `.github/workflows/deploy.yml`.
+product names, heights and availability. When a domain is bought, set `website_url` in `src/content/settings.json`
+and remove `SITE_NOINDEX` from `.github/workflows/deploy.yml`.

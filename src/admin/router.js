@@ -37,7 +37,6 @@ export class Router {
 
   async #onHashChange() {
     if (this.current?.isDirty?.()) {
-      const wanted = location.hash;
       history.pushState(null, '', this.currentHash || '#/'); // stay put while asking
       const answer = await ask({
         title: 'Leave without saving?',
@@ -48,8 +47,10 @@ export class Router {
         ],
       });
       if (answer !== 'leave') return;
+      // The entry before the one just pushed is the one the owner wanted: going back to it
+      // avoids leaving the abandoned screen in the history for the next Back press.
       this.current = null;
-      location.hash = wanted;
+      history.back();
       return;
     }
     this.#render();

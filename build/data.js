@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { imageKey, MANIFEST } from './image-key.js';
-import { AVAILABILITY, text, isLink, withCountryCode, isPhoneNumber, paragraphs } from './rules.js';
+import { AVAILABILITY, text, isLink, withCountryCode, isPhoneNumber, paragraphs, photoUrl, newestFirst } from './rules.js';
 
 const ROOT = process.cwd();
 const CONTENT = resolve(ROOT, 'src/content');
@@ -92,7 +92,7 @@ export function loadContent() {
       if (!AVAILABILITY[raw.availability]) fail(`Product "${name}": choose an availability`);
       const description = paragraphs(raw.description);
       if (!description.length) fail(`Product "${name}": the description is empty`);
-      const photos = (raw.photos ?? []).filter((p) => text(typeof p === 'string' ? p : p?.photo));
+      const photos = (raw.photos ?? []).map(photoUrl).filter((p) => text(p));
       if (!photos.length) fail(`Product "${name}": add at least one photo`);
       const alt = text(raw.photo_description) || `${name}, a living plant sculpture by ${site.name}`;
       const added = Date.parse(raw.added) || 0;
@@ -104,13 +104,13 @@ export function loadContent() {
         short: summary(description[0]),
         description,
         photos: photos.map((p, i) => ({
-          image: photo(typeof p === 'string' ? p : p.photo, `Product "${name}"`),
+          image: photo(p, `Product "${name}"`),
           alt: i === 0 ? alt : `${name}, photo ${i + 1}`,
         })),
         added,
       };
     })
-    .sort((a, b) => b.added - a.added || a.name.localeCompare(b.name)); // newest first
+    .sort(newestFirst);
 
   if (!products.length) fail('add at least one product');
 

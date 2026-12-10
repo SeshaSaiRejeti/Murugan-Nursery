@@ -27,7 +27,7 @@ export function messageScreen({ title, message, actionLabel, onAction }) {
   return h(
     'div',
     { class: 'screen screen--login' },
-    h('main', { class: 'login' }, h('h1', { class: 'login__title' }, title), h('p', { class: 'login__text' }, message), actionLabel && button(actionLabel, { tone: 'primary', size: 'big', iconName: 'sync', onClick: onAction })),
+    h('main', { class: 'login' }, h('h1', { class: 'login__title' }, title), h('p', { class: 'login__text' }, message), actionLabel && button(actionLabel, { tone: 'primary', size: 'big', icon: 'sync', onClick: onAction })),
   );
 }
 

@@ -58,7 +58,7 @@ export function dashboard(ctx) {
         'div',
         { class: 'home-foot' },
         h('a', { class: 'btn btn--secondary btn--big', href: SITE_ROOT, target: '_blank', rel: 'noopener' }, icon('open'), h('span', null, 'See my website')),
-        button('Sign out of this phone', { tone: 'quiet', iconName: 'logout', onClick: ctx.signOut }),
+        button('Sign out of this phone', { tone: 'quiet', icon: 'logout', onClick: ctx.signOut }),
       ),
     ),
   );

@@ -15,17 +15,16 @@ export class DeployWatcher extends EventTarget {
     this.repo = repo;
     this.phase = 'idle';
     this.timer = null;
+    this.run = 0; // each follow() starts a new run; older polls notice and stop
   }
 
   /** Starts following a change saved as commit `sha` at `savedAt` (GitHub's clock). */
   follow(sha, savedAt, startedAt = Date.now()) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ sha, savedAt, startedAt }));
-    this.sha = sha;
-    this.savedAt = savedAt;
-    this.startedAt = startedAt;
+    Object.assign(this, { sha, savedAt, startedAt });
     this.#set('updating');
     clearTimeout(this.timer);
-    this.#poll();
+    this.#poll(++this.run);
   }
 
   /** Picks up a change saved before the page was reloaded. */
@@ -38,10 +37,10 @@ export class DeployWatcher extends EventTarget {
     }
   }
 
-  /** Stops checking (on sign-out). The pending change is still picked up after the next sign-in. */
-  stop() {
+  /** Stops checking (on sign-out). The pending change is picked up again after the next sign-in. */
+  pause() {
     clearTimeout(this.timer);
-    this.stopped = true;
+    this.run += 1;
   }
 
   #set(phase) {
@@ -50,7 +49,7 @@ export class DeployWatcher extends EventTarget {
     this.dispatchEvent(new Event('change'));
   }
 
-  #stop(phase) {
+  #finish(phase) {
     clearTimeout(this.timer);
     localStorage.removeItem(STORAGE_KEY);
     this.#set(phase);
@@ -68,15 +67,16 @@ export class DeployWatcher extends EventTarget {
     }
   }
 
-  async #poll() {
-    if (this.stopped) return;
-    if (await this.#isLive()) return this.#stop('live');
-    const build = await this.repo.buildFor(this.sha);
-    if (build?.conclusion === 'failure') return this.#stop('failed');
+  async #poll(run) {
+    const live = await this.#isLive();
+    if (run !== this.run) return;
+    if (live) return this.#finish('live');
+    const build = await this.repo.buildState(this.sha).catch(() => 'unknown');
+    if (run !== this.run) return;
+    if (build === 'failed') return this.#finish('failed');
     const waited = Date.now() - this.startedAt;
-    if (waited > GIVE_UP_AFTER_MS) return this.#stop('failed');
+    if (waited > GIVE_UP_AFTER_MS) return this.#finish('failed');
     if (waited > SLOW_AFTER_MS) this.#set('slow');
-    if (this.stopped) return;
-    this.timer = setTimeout(() => this.#poll(), POLL_MS);
+    this.timer = setTimeout(() => this.#poll(run), POLL_MS);
   }
 }

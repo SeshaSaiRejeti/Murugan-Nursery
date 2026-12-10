@@ -45,7 +45,7 @@ export function icon(name, { filled = false } = {}) {
   return span;
 }
 
-export function button(label, { iconName, tone = 'secondary', size, onClick, type = 'button', ...rest } = {}) {
+export function button(label, { icon: iconName, tone = 'secondary', size, onClick, type = 'button', ...rest } = {}) {
   return h('button', { type, class: ['btn', `btn--${tone}`, size && `btn--${size}`].filter(Boolean).join(' '), onClick, ...rest }, iconName && icon(iconName), h('span', null, label));
 }
 
@@ -152,7 +152,7 @@ export function ask({ title, message, buttons }) {
       { class: 'dialog' },
       h('h2', { class: 'dialog__title' }, title),
       message && h('p', { class: 'dialog__text' }, message),
-      h('div', { class: 'dialog__buttons' }, buttons.map((b) => button(b.label, { tone: b.tone ?? 'secondary', size: 'big', iconName: b.icon, onClick: () => dialog.close(b.value ?? b.label) }))),
+      h('div', { class: 'dialog__buttons' }, buttons.map((b) => button(b.label, { tone: b.tone ?? 'secondary', size: 'big', icon: b.icon, onClick: () => dialog.close(b.value ?? b.label) }))),
     );
     dialog.addEventListener('click', (event) => event.target === dialog && dialog.close(''));
     dialog.addEventListener('close', () => {
@@ -190,7 +190,7 @@ export function card(...children) {
 
 /** The always-visible Save button at the bottom of an editing screen. */
 export function saveBar({ onSave, label = 'Save changes' }) {
-  const save = button(label, { tone: 'primary', size: 'big', iconName: 'check', onClick: onSave });
+  const save = button(label, { tone: 'primary', size: 'big', icon: 'check', onClick: onSave });
   const note = h('p', { class: 'savebar__note' });
   const el = h('div', { class: 'savebar' }, note, save);
   const api = {
@@ -202,6 +202,28 @@ export function saveBar({ onSave, label = 'Save changes' }) {
   };
   api.setDirty(false);
   return api;
+}
+
+/**
+ * Takes an item out of a list and offers Undo. Undo puts it back next to the item that used
+ * to follow it, so it lands in the right place even if other items moved in the meantime.
+ * @param {(item: any) => void} [beforeRestore]  e.g. to undo a choice that is no longer allowed
+ */
+export function removeWithUndo(list, index, { message, refresh, beforeRestore }) {
+  const [removed] = list.splice(index, 1);
+  const next = list[index];
+  refresh();
+  toast(message, {
+    action: {
+      label: 'Undo',
+      run: () => {
+        beforeRestore?.(removed);
+        const at = next ? list.indexOf(next) : -1;
+        list.splice(at === -1 ? list.length : at, 0, removed);
+        refresh();
+      },
+    },
+  });
 }
 
 /** A photo that falls back to the next source if one isn't available yet. */

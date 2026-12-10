@@ -1,52 +1,46 @@
-// The website's content as the console sees it: loaded once from GitHub, edited on screens
-// as copies, and saved back as one commit per "Save" tap.
+// The website's content as the console sees it: loaded from GitHub, edited on screens as
+// copies, and saved back as one commit per "Save" tap.
 import { CONTENT_FILES, PRODUCTS_DIR, UPLOADS_DIR, UPLOADS_URL } from './config.js';
-import { slugify } from '../../build/rules.js';
+import { slugify, photoUrl, photoUrlsIn, newestFirst } from '../../build/rules.js';
+
+/** The folders a save depends on (see GitHubRepo's `watched` option). */
+export const CONTENT_FOLDERS = ['src/content', UPLOADS_DIR];
 
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const fileName = (path) => path.split('/').pop();
 export const copy = (value) => structuredClone(value);
-
-/** Every photo the website still uses, as "/uploads/<file>" paths. */
-function photosInUse({ home, gallery, achievements }, products) {
-  const used = new Set([home.hero_photo, home.about_photo, home.custom_photo]);
-  for (const item of gallery.photos ?? []) used.add(item.photo);
-  for (const item of achievements.certificates ?? []) used.add(item.photo);
-  for (const product of products) for (const photo of product.data.photos ?? []) used.add(photo);
-  used.delete(undefined);
-  used.delete('');
-  return used;
-}
-
-const newestFirst = (a, b) => (Date.parse(b.data.added) || 0) - (Date.parse(a.data.added) || 0) || a.data.name.localeCompare(b.data.name);
+const byNewest = (a, b) => newestFirst(a.data, b.data);
 
 export class ContentStore {
   /** @param {import('./github.js').GitHubRepo} repo */
   constructor(repo) {
     this.repo = repo;
+    this.base = null; // the snapshot (commit + file shas) the content was loaded from
     this.content = null; // { settings, home, gallery, achievements }
     this.products = []; // [{ slug, data }]
     this.uploads = new Set(); // "/uploads/<file>" paths that exist in the repo
   }
 
   async load() {
-    const { files } = await this.repo.listFiles(['src/content', UPLOADS_DIR]);
+    const base = await this.repo.snapshot();
     const readJson = async (path) => {
-      const file = files.find((f) => f.path === path);
-      if (!file) throw new Error(`The file ${path} is missing from the website.`);
-      return JSON.parse(await this.repo.readText(file.sha));
+      const sha = base.files.get(path);
+      if (!sha) throw new Error(`The file ${path} is missing from the website.`);
+      return JSON.parse(await this.repo.readText(sha));
     };
-    const productFiles = files.filter((f) => f.path.startsWith(`${PRODUCTS_DIR}/`) && f.path.endsWith('.json'));
+    const productPaths = [...base.files.keys()].filter((path) => path.startsWith(`${PRODUCTS_DIR}/`) && path.endsWith('.json'));
     const [settings, home, gallery, achievements, products] = await Promise.all([
       readJson(CONTENT_FILES.settings),
       readJson(CONTENT_FILES.home),
       readJson(CONTENT_FILES.gallery),
       readJson(CONTENT_FILES.achievements),
-      Promise.all(productFiles.map(async (f) => ({ slug: fileName(f.path).replace(/\.json$/, ''), data: await readJson(f.path) }))),
+      Promise.all(productPaths.map(async (path) => ({ slug: fileName(path).replace(/\.json$/, ''), data: await readJson(path) }))),
     ]);
+    for (const product of products) product.data.photos = (product.data.photos ?? []).map(photoUrl).filter(Boolean);
+    this.base = base;
     this.content = { settings, home, gallery, achievements };
-    this.products = products.sort(newestFirst);
-    this.uploads = new Set(files.filter((f) => f.path.startsWith(`${UPLOADS_DIR}/`)).map((f) => UPLOADS_URL + fileName(f.path)));
+    this.products = products.sort(byNewest);
+    this.uploads = new Set([...base.files.keys()].filter((path) => path.startsWith(`${UPLOADS_DIR}/`)).map((path) => UPLOADS_URL + fileName(path)));
   }
 
   /** A copy of one content file ("settings", "home", "gallery", "achievements") to edit. */
@@ -54,7 +48,8 @@ export class ContentStore {
     return copy(this.content[name]);
   }
 
-  product(slug) {
+  /** A copy of one product to edit, or null if there is no such product. */
+  draftProduct(slug) {
     const found = this.products.find((p) => p.slug === slug);
     return found ? copy(found.data) : null;
   }
@@ -78,6 +73,7 @@ export class ContentStore {
   /**
    * Saves one screen's changes, plus any new photos, as one commit. Photos that nothing on the
    * website uses any more are deleted in the same commit.
+   * Fails with GitHubError 'out-of-date' if the content changed elsewhere since it was loaded.
    * @param {object} change
    * @param {string} change.message                    what changed, for the history
    * @param {object} [change.content]                  edited content files by name
@@ -88,22 +84,24 @@ export class ContentStore {
    * @returns {Promise<{sha: string, date: string}>}
    */
   async save(change, onProgress) {
-    const content = { ...this.content, ...change.content };
+    const content = { ...this.content, ...copy(change.content ?? {}) };
     let products = this.products.filter((p) => p.slug !== change.removeProduct && p.slug !== change.product?.slug);
     if (change.product) products = [...products, copy(change.product)];
-    products.sort(newestFirst);
+    products.sort(byNewest);
 
-    const used = photosInUse(content, products);
+    const used = photoUrlsIn(content, products.map((p) => p.data));
     const newPhotos = (change.photos ?? []).filter((photo) => used.has(photo.url));
     const changes = [
       ...newPhotos.map((photo) => ({ path: photo.repoPath, blob: photo.blob })),
-      ...Object.entries(change.content ?? {}).map(([name, value]) => ({ path: CONTENT_FILES[name], text: toJson(value) })),
+      ...Object.keys(change.content ?? {}).map((name) => ({ path: CONTENT_FILES[name], text: toJson(content[name]) })),
       ...(change.product ? [{ path: `${PRODUCTS_DIR}/${change.product.slug}.json`, text: toJson(change.product.data) }] : []),
       ...(change.removeProduct ? [{ path: `${PRODUCTS_DIR}/${change.removeProduct}.json`, remove: true }] : []),
       ...[...this.uploads].filter((url) => !used.has(url)).map((url) => ({ path: `${UPLOADS_DIR}/${fileName(url)}`, remove: true })),
     ];
 
-    const saved = await this.repo.commit(`Console: ${change.message}`, changes, onProgress);
+    const saved = await this.repo.commit(`Console: ${change.message}`, changes, { base: this.base, onProgress });
+    // The commit is saved now; failing to re-read it only means a later save may ask to reload.
+    this.base = await this.repo.snapshot({ sha: saved.sha, treeSha: saved.treeSha }).catch(() => ({ commit: saved.sha, files: this.base.files }));
     this.content = content;
     this.products = products;
     this.uploads = new Set([...[...this.uploads].filter((url) => used.has(url)), ...newPhotos.map((p) => p.url)]);

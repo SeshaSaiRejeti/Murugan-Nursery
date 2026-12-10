@@ -3,7 +3,7 @@ import { AVAILABILITY, text } from '../../../build/rules.js';
 import { photoSources } from '../photos.js';
 import { photosFromPhone, addPhotosButton } from '../pickers.js';
 import { saveChanges } from '../saving.js';
-import { h, icon, button, field, textInput, textArea, reportProblems, saveBar, screen, card, photo, ask, toast } from '../ui.js';
+import { h, icon, button, field, textInput, textArea, reportProblems, saveBar, screen, card, photo, ask, toast, removeWithUndo } from '../ui.js';
 
 const AVAILABILITY_HELP = {
   available: 'Ready to sell',
@@ -28,11 +28,12 @@ const heightNumber = (value) => (String(value ?? '').match(/\d+(\.\d+)?/) ?? [''
 export function productEditor(ctx, slug) {
   const { store } = ctx;
   const isNew = !slug;
-  const draft = isNew ? emptyProduct() : store.product(slug);
+  const draft = isNew ? emptyProduct() : store.draftProduct(slug);
   if (!draft) {
     ctx.navigate('#/products');
     return { el: document.createElement('div') };
   }
+  draft.photos ??= [];
   const original = JSON.stringify(draft);
   const pending = []; // photos picked on this screen, not saved yet
   let alsoInGallery = true;
@@ -71,7 +72,7 @@ export function productEditor(ctx, slug) {
             index > 0 &&
               button('Make main', {
                 size: 'small',
-                iconName: 'star',
+                icon: 'star',
                 onClick: () => {
                   draft.photos.unshift(...draft.photos.splice(index, 1));
                   renderPhotos();
@@ -81,13 +82,8 @@ export function productEditor(ctx, slug) {
             button('Remove', {
               size: 'small',
               tone: 'danger',
-              iconName: 'trash',
-              onClick: () => {
-                const [removed] = draft.photos.splice(index, 1);
-                renderPhotos();
-                changed();
-                toast('Photo removed.', { action: { label: 'Undo', run: () => { draft.photos.splice(index, 0, removed); renderPhotos(); changed(); } } });
-              },
+              icon: 'trash',
+              onClick: () => removeWithUndo(draft.photos, index, { message: 'Photo removed.', refresh: () => { renderPhotos(); changed(); } }),
             }),
           ),
         ),
@@ -141,7 +137,7 @@ export function productEditor(ctx, slug) {
   );
 
   const moveToTop = button('Show this product first', {
-    iconName: 'up',
+    icon: 'up',
     onClick: () => {
       draft.added = new Date().toISOString();
       changed();
@@ -196,7 +192,8 @@ export function productEditor(ctx, slug) {
     card(photosField.el),
     card(nameField.el, availabilityField.el, heightField.el, descriptionField.el),
     h('details', { class: 'card more' }, h('summary', null, 'More options'), photoDescriptionField.el, !isNew && h('div', { class: 'field' }, h('p', { class: 'field__hint' }, 'Products are shown newest first. Tap below to move this one to the front.'), moveToTop)),
-    !isNew && h('div', { class: 'danger-zone' }, button('Delete this product', { tone: 'danger', iconName: 'trash', onClick: remove })),
+    // The website needs at least one product, so the last one can be changed but not deleted.
+    !isNew && store.products.length > 1 && h('div', { class: 'danger-zone' }, button('Delete this product', { tone: 'danger', icon: 'trash', onClick: remove })),
     bar.el,
   );
   return { el, isDirty };
