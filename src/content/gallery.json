@@ -1,6 +1,11 @@
 {
   "photos": [
     {
+      "photo": "/uploads/gallery-20261210185812-1.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
       "photo": "/uploads/sculpture-20261210185157-1.webp",
       "caption": "Sprial Sculpture",
       "show_on_home": false
@@ -19,11 +24,6 @@
       "photo": "/uploads/product-20261210182755-2.webp",
       "caption": "Ball Sculpture",
       "show_on_home": false
-    },
-    {
-      "photo": "/uploads/gallery-20261210182312-1.webp",
-      "caption": "",
-      "show_on_home": true
     },
     {
       "photo": "/uploads/gallery-20261210172019-2.webp",
