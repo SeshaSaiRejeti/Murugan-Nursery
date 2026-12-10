@@ -1,6 +1,11 @@
 {
   "photos": [
     {
+      "photo": "/uploads/sculpture-20261210185157-1.webp",
+      "caption": "Sprial Sculpture",
+      "show_on_home": false
+    },
+    {
       "photo": "/uploads/product-20261210184100-2.webp",
       "caption": "Outdoor garden light Sculpture",
       "show_on_home": false
