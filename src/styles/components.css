@@ -541,6 +541,26 @@
   color: var(--cream-2);
 }
 
+/* Record certificates (shown only once uploaded through the console). */
+.certificates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.certificate .frame {
+  border-radius: var(--radius-s);
+  background: var(--forest-2);
+}
+
+.certificate figcaption {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--cream-2);
+}
+
 /* ---------- Gallery masonry ---------- */
 
 .masonry {

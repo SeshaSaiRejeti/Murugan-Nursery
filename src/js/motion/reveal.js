@@ -44,6 +44,7 @@ export function initClipReveals(root) {
 export function initCounters(root) {
   gsap.utils.toArray('[data-count]', root).forEach((el) => {
     const end = Number(el.dataset.count);
+    const decimals = (el.dataset.count.split('.')[1] ?? '').length; // "5.5" counts up as 0.0 -> 5.5
     if (!Number.isFinite(end)) return;
     // Reserve the final width (tabular figures) so counting never shifts the layout.
     el.style.display = 'inline-block';
@@ -54,7 +55,7 @@ export function initCounters(root) {
       value: end,
       duration: 1.6,
       ease: EASE_REVEAL,
-      onUpdate: () => (el.textContent = String(Math.round(state.value))),
+      onUpdate: () => (el.textContent = state.value.toFixed(decimals)),
       scrollTrigger: { trigger: el, start: 'top 92%', once: true },
     });
   });

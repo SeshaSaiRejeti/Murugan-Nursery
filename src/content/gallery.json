@@ -1,0 +1,29 @@
+{
+  "photos": [
+    {
+      "photo": "/uploads/ganesha.jpg",
+      "caption": "Lord Ganesha form in living Malpighia, displayed in a white stone bowl",
+      "show_on_home": true
+    },
+    {
+      "photo": "/uploads/horse.jpg",
+      "caption": "Horse head sculpture in living Malpighia with an orange bridle",
+      "show_on_home": true
+    },
+    {
+      "photo": "/uploads/bunny.jpg",
+      "caption": "Waving cartoon bunny sculpture with a painted face",
+      "show_on_home": true
+    },
+    {
+      "photo": "/uploads/guitar.jpg",
+      "caption": "Guitar sculpture in living Malpighia with strings",
+      "show_on_home": true
+    },
+    {
+      "photo": "/uploads/tiered-topiary.jpg",
+      "caption": "Three-tier topiary beside a seven-foot height banner",
+      "show_on_home": false
+    }
+  ]
+}

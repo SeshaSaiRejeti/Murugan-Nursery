@@ -8,7 +8,7 @@
     "build": "node scripts/fetch-fonts.mjs && node scripts/optimize-images.mjs && vite build",
     "preview": "vite preview",
     "fonts": "node scripts/fetch-fonts.mjs",
-    "predev": "node scripts/fetch-fonts.mjs"
+    "predev": "node scripts/fetch-fonts.mjs && node scripts/optimize-images.mjs"
   },
   "author": "",
   "license": "ISC",

@@ -103,10 +103,13 @@ function contactList({ site }) {
   </ul>`;
 }
 
-function socialLinks({ site }) {
-  return html`<ul class="socials">${site.socials.map(
-    (s) => html`<li><a href="${s.url}" target="_blank" rel="noopener">${s.label}</a></li>`,
-  )}</ul>`;
+/** Footer "Follow" column: only shown once at least one real social link is filled in. */
+function socialColumn({ site }) {
+  if (!site.socials.length) return '';
+  return html`<div>
+    <p class="footer__label">Follow</p>
+    <ul class="socials">${site.socials.map((s) => html`<li><a href="${s.url}" target="_blank" rel="noopener">${s.label}</a></li>`)}</ul>
+  </div>`;
 }
 
 /* ---------- Navigation ---------- */
@@ -157,8 +160,10 @@ function rail(ctx, items, label) {
   </div>`;
 }
 
+/** "Recent creations": the newest products (sorted newest first when the content loads). */
+const RECENT_COUNT = 4;
 function featuredProducts(ctx) {
-  return rail(ctx, ctx.products.filter((p) => p.featured), 'Featured creations');
+  return rail(ctx, ctx.products.slice(0, RECENT_COUNT), 'Recent creations');
 }
 
 function productGrid(ctx) {
@@ -218,7 +223,38 @@ function galleryItems(ctx, items, group) {
 }
 
 const galleryGrid = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.gallery, 'gallery')}</div>`;
-const galleryPreview = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.gallery.slice(0, 4), 'preview')}</div>`;
+/** Home page gallery: photos ticked "Show on home page" (first four), else the first four. */
+function galleryPreview(ctx) {
+  const picked = ctx.gallery.filter((g) => g.home);
+  const items = (picked.length ? picked : ctx.gallery).slice(0, 4);
+  return html`<div class="masonry">${galleryItems(ctx, items, 'preview')}</div>`;
+}
+
+/** Records band figures; "tallest work" is computed from product heights and hidden if none. */
+function recordStats({ site }) {
+  const stat = (num, small, label) =>
+    html`<li class="stat" data-reveal><span class="stat__num"><span data-count="${num}">${num}</span>${small ? html`<small>${small}</small>` : ''}</span><span class="stat__label">${label}</span></li>`;
+  return html`<ul class="stats" role="list">
+    ${site.yearsExperience ? stat(String(site.yearsExperience), '', 'Years of craft') : ''}
+    ${site.tallestFt ? stat(String(site.tallestFt), 'ft', 'Tallest work shown') : ''}
+    ${stat('100', '%', 'Living plants')}
+  </ul>`;
+}
+
+/** Record certificates uploaded in the console (Achievements); nothing is shown until there are some. */
+function certificates(ctx) {
+  if (!ctx.certificates.length) return '';
+  return html`<div class="certificates">${ctx.certificates.map(
+    (c) => html`<figure class="certificate" data-reveal>
+      ${nativeFrame(ctx.images, c.image, picture(ctx.images, { image: c.image, alt: c.alt, sizes: '(max-width: 560px) 44vw, 260px' }), {
+        href: largeImageUrl(ctx.images, c.image),
+        label: `View certificate: ${c.alt}`,
+        attrs: 'data-lightbox="certificates"',
+      })}
+      ${c.caption ? html`<figcaption>${c.caption}</figcaption>` : ''}
+    </figure>`,
+  )}</div>`;
+}
 
 /** A hero/feature image from home.json, framed at its native ratio. */
 // clip: "up" = full wipe reveal on scroll; "soft" = starts mostly visible (used for the
@@ -239,7 +275,8 @@ const homeCaption = (ctx, { slot }) => ctx.home[slot].caption ?? '';
 
 /* ---------- SEO ---------- */
 
-function jsonLd({ site, page }) {
+function jsonLd(ctx) {
+  const { site, page } = ctx;
   if (!['index', 'about'].includes(page.id)) return raw('');
   const a = site.address;
   const data = {
@@ -250,7 +287,7 @@ function jsonLd({ site, page }) {
     url: site.url,
     telephone: site.phone,
     email: site.email,
-    image: `${site.url}/images/horse-960.jpg`,
+    image: `${site.url}/images/${ctx.home.hero.image}-960.jpg`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: a.street,
@@ -271,7 +308,9 @@ export const blocks = {
   actionBar,
   contactButtons,
   contactList,
-  socialLinks,
+  socialColumn,
+  recordStats,
+  certificates,
   featuredProducts,
   productGrid,
   productCount,

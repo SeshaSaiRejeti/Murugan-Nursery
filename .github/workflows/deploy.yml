@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: public/images
-          key: images-${{ hashFiles('src/assets/originals/**', 'scripts/optimize-images.mjs') }}
+          key: images-${{ hashFiles('src/assets/uploads/**', 'scripts/optimize-images.mjs', 'build/image-key.js') }}
           restore-keys: images-
       - name: Build
         run: npm run build

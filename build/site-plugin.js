@@ -1,4 +1,4 @@
-// Vite plugin that turns the HTML templates + src/data/*.json into the static site.
+// Vite plugin that turns the HTML templates + src/content (edited via the console) into the static site.
 //  - Generates one products/<slug>.html shell per product from src/templates/product.html
 //  - Renders @page/@include/@block/{{token}} markup in every HTML entry (dev and build)
 //  - Watches content/partials and live-reloads the browser
@@ -17,7 +17,7 @@ const PRODUCT_TEMPLATE = resolve(ROOT, 'src/templates/product.html');
 // don't index placeholder content.
 const NOINDEX = process.env.SITE_NOINDEX === '1';
 let base = '/';
-const WATCHED_DIRS = ['src/data', 'src/partials', 'src/templates'].map((d) => resolve(ROOT, d));
+const WATCHED_DIRS = ['src/content', 'src/generated', 'src/partials', 'src/templates'].map((d) => resolve(ROOT, d));
 
 function generateProductPages(content) {
   rmSync(PRODUCT_DIR, { recursive: true, force: true });
@@ -94,7 +94,7 @@ export function sitePages() {
       const onChange = (file) => {
         if (!WATCHED_DIRS.some((dir) => file.startsWith(dir))) return;
         try {
-          if (/products\.json$|images\.json$|product\.html$/.test(file)) generateProductPages(loadContent());
+          if (/[\\/]products[\\/]|images\.json$|product\.html$/.test(file)) generateProductPages(loadContent());
           server.ws.send({ type: 'full-reload' });
         } catch (err) {
           server.config.logger.error(err.message);

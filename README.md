@@ -8,26 +8,41 @@ There's no shop: every product leads to a WhatsApp, call or email enquiry.
 ```bash
 npm install
 npm run dev       # live dev server at http://localhost:5173 (also on your LAN, so you can open it on a phone)
-npm run images    # regenerate optimised photos after adding to src/assets/originals/
+npm run images    # regenerate optimised photos from src/assets/uploads/
 npm run build     # fetch fonts + optimise images + build the static site into dist/
 npm run preview   # serve dist/ locally
 ```
 
-## Editing content (no HTML needed)
+## Editing content: the console
 
-| What | Where |
+The owner edits everything at **`/admin/`** (for example
+`https://seshasairejeti.github.io/Murugan-Nursery/admin/`). It runs [Sveltia CMS](https://sveltiacms.app), which is free
+and needs no server. Each save is a commit to `main`, and GitHub Actions rebuilds the site within a few minutes. If an
+edit is invalid (a missing photo, an empty name), the build stops with a plain message and the previous version stays live.
+
+| In the console | File |
 |---|---|
-| Phone, WhatsApp, email, address, social links, record text | `src/data/site.json` |
-| Products (name, height, availability, description, photos) | `src/data/products.json` |
-| Gallery photos | `src/data/gallery.json` |
-| Homepage hero, about and custom-creations images | `src/data/home.json` |
+| Products (name, availability, height, description, photos, date added) | `src/content/products/*.json` |
+| Website → Home page photos | `src/content/home.json` |
+| Website → Gallery (order, captions, "show on home page") | `src/content/gallery.json` |
+| Website → Achievements & records, certificate photos | `src/content/achievements.json` |
+| Website → Business & contact details, social links | `src/content/settings.json` |
 
-**To add a photo:** put the original in `src/assets/originals/` (for example `elephant.jpg`), run `npm run images`, then
-refer to it as `"image": "elephant"` in the JSON. Photos are resized only, never cropped or edited.
+- Console settings: `public/admin/config.yml`. Field names must match `build/data.js`.
+- Uploaded photos go to `src/assets/uploads/` (shrunk to at most 2400 px WebP in the browser first). The build makes
+  AVIF/WebP/JPEG sizes from them. Photos are resized only, never cropped or edited.
+- "Recent creations" on the home page shows the 4 newest products by date added.
+- Availability values: `available`, `limited`, `unavailable`, `made-to-order`.
+- Each product gets its own page at `/products/<file-name>.html`.
 
-**Availability values:** `available`, `limited`, `unavailable`, `made-to-order`.
+**Signing in.** The owner needs write access to the repository.
+- *Now:* "Sign In Using Access Token" with a fine-grained GitHub token limited to this repository, with
+  Contents: Read and write. It is remembered in that browser.
+- *Later (optional):* a GitHub OAuth app plus the free [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth)
+  Cloudflare Worker. Then set `auth_methods: [oauth, token]` and `base_url: <worker URL>` under `backend`.
 
-Each product gets its own page at `/products/<slug>.html`, generated automatically.
+**Editing locally:** run `npm run dev`, open `http://localhost:5173/admin/index.html` in Chrome or Edge, choose
+"Work with Local Repository" and pick this folder.
 
 ## Fonts and brand
 
@@ -40,7 +55,7 @@ Each product gets its own page at `/products/<slug>.html`, generated automatical
 
 ## How it's built
 
-- **Vite** multi-page build. `build/site-plugin.js` renders the HTML templates using the data files.
+- **Vite** multi-page build. `build/site-plugin.js` renders the HTML templates from `src/content/`.
   - Pages: `*.html` in the project root.
   - Shared pieces: `src/partials/`.
   - Product page template: `src/templates/product.html`.
@@ -57,5 +72,6 @@ Each product gets its own page at `/products/<slug>.html`, generated automatical
 
 ## Before launch
 
-Replace the placeholders in `src/data/site.json`: phone, WhatsApp, email, domain (`url`), social links and record details.
-Also confirm product names, heights and availability in `src/data/products.json`.
+In the console: replace the placeholder phone, WhatsApp and email, add social links and record details, and confirm
+product names, heights and availability. When a domain is bought, update "Website address" and `site_url` in
+`public/admin/config.yml`, and remove `SITE_NOINDEX` from `.github/workflows/deploy.yml`.
