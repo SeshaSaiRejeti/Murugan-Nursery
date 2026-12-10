@@ -1,18 +1,48 @@
 {
   "photos": [
     {
-      "photo": "/uploads/product-20261210164642-1.webp",
-      "caption": "Sculpture",
+      "photo": "/uploads/gallery-20261210172019-2.webp",
+      "caption": "",
       "show_on_home": false
     },
     {
-      "photo": "/uploads/gallery-20261210163743-2.webp",
+      "photo": "/uploads/gallery-20261210172021-3.webp",
       "caption": "",
-      "show_on_home": true
+      "show_on_home": false
     },
     {
-      "photo": "/uploads/gallery-20261210163743-1.webp",
+      "photo": "/uploads/gallery-20261210172022-4.webp",
       "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/gallery-20261210172023-5.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/gallery-20261210172024-6.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/gallery-20261210172024-7.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/gallery-20261210172025-8.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/gallery-20261210172026-9.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/product-20261210164642-1.webp",
+      "caption": "Sculpture",
       "show_on_home": false
     },
     {
