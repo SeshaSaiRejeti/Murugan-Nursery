@@ -1,6 +1,11 @@
 {
   "photos": [
     {
+      "photo": "/uploads/product-20261210183937-1.webp",
+      "caption": "Cone Sculpture",
+      "show_on_home": false
+    },
+    {
       "photo": "/uploads/product-20261210182755-2.webp",
       "caption": "Ball Sculpture",
       "show_on_home": false
