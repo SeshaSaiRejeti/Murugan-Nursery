@@ -1,0 +1,22 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+<link rel="canonical" href="{{ page.canonical }}">
+<meta name="theme-color" content="#F3EFE6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:image" content="{{ page.ogImageUrl }}">
+<meta property="og:url" content="{{ page.canonical }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<!-- Motion gate: hidden start states only apply under .js. If the motion script hasn't
+     marked itself ready within 3.5s (blocked/failed), the class is removed and all content shows. -->
+<script>(function(d){d.classList.add('js');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('js')},3500)})(document.documentElement)</script>
+<link rel="stylesheet" href="/src/styles/main.css">
+<script type="module" src="/src/js/main.js"></script>
+<!-- @block jsonLd -->

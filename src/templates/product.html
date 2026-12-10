@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- @page {"id":"product","slug":"__SLUG__"} -->
+<html lang="en">
+<head>
+<!-- @include head -->
+</head>
+<body>
+<!-- @include chrome-top -->
+<main id="main" class="page-product">
+  <div class="container">
+    <a class="back-link" href="/products.html"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>All products</a>
+  </div>
+  <!-- @block productDetail -->
+  <section class="section" aria-labelledby="related-title">
+    <div class="container section-head">
+      <h2 id="related-title" class="h2" data-split>More creations</h2>
+      <a class="link-arrow" href="/products.html">View all <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+    </div>
+    <!-- @block relatedProducts -->
+  </section>
+</main>
+<!-- @include chrome-bottom -->
+</body>
+</html>

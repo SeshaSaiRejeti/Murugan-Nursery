@@ -1,0 +1,25 @@
+{
+  "name": "murugan-nursery",
+  "version": "1.0.0",
+  "description": "Murugan Nursery static showcase website",
+  "scripts": {
+    "dev": "vite",
+    "images": "node scripts/optimize-images.mjs",
+    "build": "node scripts/fetch-fonts.mjs && node scripts/optimize-images.mjs && vite build",
+    "preview": "vite preview",
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "predev": "node scripts/fetch-fonts.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}

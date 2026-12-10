@@ -1,0 +1,10 @@
+/* Self-hosted variable fonts (only the Latin subset is downloaded thanks to unicode-range). */
+@import './fonts.css';
+@import 'lenis/dist/lenis.css';
+
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './motion.css';
+@import './desktop.css';

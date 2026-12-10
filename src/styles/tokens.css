@@ -1,0 +1,81 @@
+/* Design tokens. Colours are taken from the client's photos: paper-white banners,
+   topiary greens, soil, and the marigold of the Ganesha drape and horse bridle. */
+
+/* Width-matched fallbacks: until the web fonts arrive, text is set in a local font scaled to
+   the same width, so headlines wrap identically before and after loading (no layout shift).
+   Ratios measured against Recia (600 vs Georgia Bold, 500 vs Georgia) and Synonym (400 vs Arial) on a sample of the site's copy. */
+@font-face {
+  font-family: 'Recia Fallback';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  font-weight: 600 900;
+  size-adjust: 93.1%;
+}
+
+@font-face {
+  font-family: 'Recia Fallback';
+  src: local('Georgia');
+  font-weight: 100 599;
+  size-adjust: 107.5%;
+}
+
+@font-face {
+  font-family: 'Synonym Fallback';
+  src: local('Arial');
+  size-adjust: 101.4%;
+}
+
+:root {
+  /* Surfaces */
+  --paper: #f3efe6;
+  --paper-2: #eae4d6;
+  --paper-3: #ded6c4;
+  --forest: #0f1f16;
+  --forest-2: #182e20;
+
+  /* Text */
+  --ink: #14261c;
+  --ink-2: #3a4a3f;
+  --ink-3: #66726a;
+  --cream: #ede6d6;
+  --cream-2: rgba(237, 230, 214, 0.66);
+
+  /* Brand */
+  --green: #2f5d3a;
+  --green-soft: rgba(47, 93, 58, 0.1);
+  --leaf: #6f9a55;
+  --soil: #6b4f3a;
+  --soil-soft: rgba(107, 79, 58, 0.12);
+  --marigold: #e8a33d;
+  --marigold-soft: rgba(232, 163, 61, 0.16);
+  --whatsapp: #1c7a4b;
+
+  --line: rgba(20, 38, 28, 0.12);
+  --line-light: rgba(237, 230, 214, 0.16);
+
+  /* Type */
+  --font-serif: 'Recia', 'Recia Fallback', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Synonym', 'Synonym Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --w-heading: 600; /* bold, confident headings */
+  --w-display: 600;
+  --w-statement: 500;
+  --w-number: 500;
+  --track-heading: -0.015em;
+
+  /* Shape & layout */
+  --radius-s: 10px;
+  --radius: 18px;
+  --radius-l: 26px;
+  --col: 560px;
+  --gutter: 20px;
+  --header-h: 64px;
+  --bar-h: 76px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* Motion: one source of truth, mirrored in src/js/motion/tokens.js */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* reveals: smooth deceleration */
+  --ease-snap: cubic-bezier(0.25, 1, 0.5, 1); /* micro-interactions: snappy, no bounce */
+  --dur-press: 120ms;
+  --dur-micro: 200ms;
+  --dur-ui: 300ms;
+  --dur-reveal: 800ms;
+}

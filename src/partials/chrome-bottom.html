@@ -1,0 +1,42 @@
+<footer class="footer">
+  <div class="container">
+    <picture class="footer__logo" data-reveal>
+      <source type="image/webp" srcset="/brand/logo-192.webp 1x, /brand/logo-320.webp 2x">
+      <img src="/brand/logo-192.png" srcset="/brand/logo-320.png 2x" width="146" height="192" alt="{{ site.name }} emblem: the Vel with a peacock" loading="lazy" decoding="async">
+    </picture>
+    <p class="footer__statement" data-split>Grown with patience in Kadiyam.</p>
+    <div class="footer__grid">
+      <div data-reveal><!-- @block contactList --></div>
+      <div class="footer__cols" data-reveal>
+        <div>
+          <p class="footer__label">Explore</p>
+          <!-- @block nav {"variant":"footer"} -->
+        </div>
+        <div>
+          <p class="footer__label">Follow</p>
+          <!-- @block socialLinks -->
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <!-- @block year --> {{ site.name }}</span>
+      <span>Living plant sculptures</span>
+    </div>
+  </div>
+</footer>
+
+<nav class="action-bar" aria-label="Quick contact" data-action-bar>
+  <!-- @block actionBar -->
+</nav>
+
+<dialog class="lightbox" aria-label="Photo viewer" data-lightbox-dialog>
+  <div class="lightbox__track" data-lightbox-track></div>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="Previous photo"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg></button>
+  <button class="lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="Next photo"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+  <div class="lightbox__bar">
+    <span class="lightbox__count" data-lightbox-count aria-live="polite"></span>
+    <button class="lightbox__close" type="button" data-lightbox-close aria-label="Close photo viewer">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+</dialog>

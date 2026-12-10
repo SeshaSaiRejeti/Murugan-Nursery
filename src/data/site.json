@@ -1,0 +1,37 @@
+{
+  "_note": "PLACEHOLDERS: phone, whatsapp, email, url and social links must be replaced with the client's real details before launch.",
+  "name": "Murugan Nursery",
+  "tagline": "Living plant sculptures, grown by hand",
+  "url": "https://murugannursery.in",
+  "phone": "+910000000000",
+  "phoneDisplay": "+91 00000 00000",
+  "whatsapp": "910000000000",
+  "email": "hello@murugannursery.in",
+  "yearsExperience": 4,
+  "address": {
+    "street": "Ramalayam Road, Pottilanka",
+    "locality": "Kadiyam Mandal",
+    "district": "East Godavari District",
+    "region": "Andhra Pradesh",
+    "country": "India",
+    "countryCode": "IN"
+  },
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Murugan+Nursery+Ramalayam+Road+Pottilanka+Kadiyam",
+  "socials": [
+    { "label": "Instagram", "url": "#" },
+    { "label": "Facebook", "url": "#" },
+    { "label": "YouTube", "url": "#" },
+    { "label": "X", "url": "#" },
+    { "label": "Google", "url": "#" }
+  ],
+  "record": {
+    "body": "International Book of Records",
+    "detail": "Record title, year and certificate details will be shared here soon."
+  },
+  "availability": {
+    "available": { "label": "Available Now", "tone": "green" },
+    "limited": { "label": "Limited Availability", "tone": "marigold" },
+    "unavailable": { "label": "Currently Unavailable", "tone": "muted" },
+    "made-to-order": { "label": "Made to Order", "tone": "soil" }
+  }
+}

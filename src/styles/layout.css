@@ -1,0 +1,402 @@
+/* Page structure: a mobile-width column. Phones are the target; on larger screens the same
+   column is centred, like an editorial page. Fixed bars use margin-inline:auto + max-width
+   so their transform stays free for animation. */
+.container {
+  width: min(100%, var(--col));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: 72px;
+}
+
+.section--tight {
+  padding-block: 8px 56px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.section-head .eyebrow {
+  margin-bottom: 10px;
+}
+
+.page-hero {
+  padding-top: calc(var(--header-h) + 40px);
+  padding-bottom: 32px;
+}
+
+.page-hero .display {
+  margin-bottom: 18px;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  view-transition-name: site-header;
+}
+
+/* Background lives on a pseudo-element so the scrolled state only fades opacity. */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(243, 239, 230, 0.84);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+
+.header.is-scrolled::before {
+  opacity: 1;
+}
+
+.header__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  width: min(100%, var(--col));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.logo__mark {
+  display: block;
+  flex: none;
+}
+
+.logo__mark img {
+  width: auto;
+  height: 40px;
+}
+
+.logo__text {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: var(--w-heading);
+  letter-spacing: -0.01em;
+}
+
+.logo__text em {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header__wa,
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition:
+    transform var(--dur-press) var(--ease-snap),
+    background-color var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out);
+}
+
+.header__wa {
+  background: var(--whatsapp);
+  color: #fff;
+}
+
+.header__wa .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.menu-toggle {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.header__wa:active,
+.menu-toggle:active {
+  transform: scale(0.94);
+}
+
+.menu-toggle__lines {
+  position: relative;
+  width: 18px;
+  height: 10px;
+}
+
+.menu-toggle__lines span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--dur-ui) var(--ease-snap);
+}
+
+.menu-toggle__lines span:first-child {
+  top: 0;
+}
+
+.menu-toggle__lines span:last-child {
+  bottom: 0;
+}
+
+.menu-open .menu-toggle {
+  background: var(--cream);
+  color: var(--forest);
+}
+
+.menu-open .menu-toggle__lines span:first-child {
+  transform: translateY(4.2px) rotate(45deg);
+}
+
+.menu-open .menu-toggle__lines span:last-child {
+  transform: translateY(-4.2px) rotate(-45deg);
+}
+
+.menu-open .logo {
+  color: var(--cream);
+}
+
+/* Desktop-only header parts (shown from 1024px in desktop.css). */
+.header__nav,
+.header__wa-label {
+  display: none;
+}
+
+.menu-open .header::before {
+  opacity: 0;
+}
+
+/* ---------- Menu overlay ---------- */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: var(--forest);
+  color: var(--cream);
+  visibility: hidden;
+  clip-path: circle(0% at calc(100% - 42px) 32px);
+}
+
+.menu.is-open {
+  visibility: visible;
+  clip-path: circle(150% at calc(100% - 42px) 32px);
+}
+
+.menu__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  height: 100%;
+  width: min(100%, var(--col));
+  margin-inline: auto;
+  padding: calc(var(--header-h) + 28px) var(--gutter) calc(28px + var(--safe-b));
+  overflow-y: auto;
+}
+
+.nav--menu li {
+  overflow: hidden;
+}
+
+.nav--menu a {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 9vw, 2.6rem);
+  font-weight: var(--w-heading);
+  line-height: 1.1;
+  letter-spacing: var(--track-heading);
+}
+
+.nav--menu .nav__num {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--marigold);
+}
+
+.nav--menu a[aria-current='page'] .nav__label {
+  font-style: italic;
+  color: var(--marigold);
+}
+
+.menu__label {
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+  color: var(--cream-2);
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  background: var(--forest);
+  color: var(--cream);
+  padding: 80px 0 calc(var(--bar-h) + var(--safe-b) + 28px);
+}
+
+.footer__logo {
+  display: block;
+  width: fit-content;
+  margin-bottom: 28px;
+}
+
+.footer__logo img {
+  width: auto;
+  height: 84px;
+}
+
+.footer__statement {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 9vw, 2.7rem);
+  font-weight: var(--w-heading);
+  line-height: 1.05;
+  letter-spacing: var(--track-heading);
+  margin-bottom: 40px;
+}
+
+.footer__grid {
+  display: grid;
+  gap: 36px;
+}
+
+.footer .contact-list a,
+.footer .contact-list strong {
+  color: var(--cream);
+}
+
+.footer .contact-list,
+.footer .contact-list li {
+  color: var(--cream-2);
+}
+
+.footer .contact-list .icon {
+  color: var(--marigold);
+}
+
+.footer__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.footer__label {
+  margin-bottom: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--marigold);
+}
+
+.nav--footer,
+.socials {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+.nav--footer a,
+.socials a {
+  color: var(--cream-2);
+  transition: color var(--dur-micro) var(--ease-snap);
+}
+
+.nav--footer a[aria-current='page'],
+.nav--footer a:hover,
+.socials a:hover {
+  color: var(--cream);
+}
+
+.footer__bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-light);
+  font-size: 0.8rem;
+  color: var(--cream-2);
+}
+
+/* ---------- Bottom action bar (WhatsApp + Call, always one tap away) ---------- */
+
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+  max-width: var(--col);
+  margin-inline: auto;
+  padding: 10px var(--gutter) calc(12px + var(--safe-b));
+  view-transition-name: action-bar;
+  transition: transform var(--dur-ui) var(--ease-snap);
+}
+
+.action-bar.is-hidden,
+.menu-open .action-bar {
+  transform: translateY(calc(100% + 8px));
+}
+
+.action-bar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 54px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: 0 10px 30px -10px rgba(15, 31, 22, 0.45);
+  transition: transform var(--dur-press) var(--ease-snap);
+}
+
+.action-bar__btn:active {
+  transform: scale(0.97);
+}
+
+.action-bar__btn--wa {
+  background: var(--whatsapp);
+  color: #fff;
+}
+
+.action-bar__btn--call {
+  background: var(--ink);
+  color: var(--paper);
+}

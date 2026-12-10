@@ -1,0 +1,267 @@
+// Render functions for every data-driven piece of markup. Each block receives the page
+// context ({ site, products, gallery, home, images, page, product }) and returns SafeHtml.
+import { html, raw } from './html.js';
+
+/* ---------- Primitives ---------- */
+
+export const icon = (name, cls = 'icon') =>
+  html`<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
+
+const productUrl = (slug) => `/products/${slug}.html`;
+const largeImageUrl = (images, key) => `/images/${key}-${images[key].widths.at(-1)}.jpg`;
+
+/**
+ * Responsive <picture> (AVIF → WebP → JPEG). width/height come from the image manifest,
+ * so the browser reserves the exact box before the file arrives (no layout shift).
+ */
+export function picture(images, { image, alt, sizes = '100vw', eager = false, vtName = null }) {
+  const meta = images[image];
+  const set = (ext) => meta.widths.map((w) => `/images/${image}-${w}.${ext} ${w}w`).join(', ');
+  const fallback = meta.widths.includes(960) ? 960 : meta.widths.at(-1);
+  const loading = eager ? raw('loading="eager" fetchpriority="high"') : raw('loading="lazy"');
+  const vt = vtName ? raw(` style="view-transition-name:${vtName}"`) : '';
+  return html`<picture>
+      <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">
+      <source type="image/webp" srcset="${set('webp')}" sizes="${sizes}">
+      <img src="/images/${image}-${fallback}.jpg" srcset="${set('jpg')}" sizes="${sizes}" width="${meta.width}" height="${meta.height}" alt="${alt}" ${loading} decoding="async"${vt}>
+    </picture>`;
+}
+
+/** Frame that keeps the photo's own aspect ratio, so nothing is ever cropped. */
+function nativeFrame(images, image, inner, { cls = '', attrs = '' } = {}) {
+  const { width, height } = images[image];
+  return html`<div class="frame ${cls}" style="aspect-ratio:${width} / ${height}" ${raw(attrs)}>${inner}</div>`;
+}
+
+/* ---------- Contact links ---------- */
+
+const ENQUIRY = {
+  general: (site) => `Hello ${site.name}, I found your website and would like to know more about your plant sculptures.`,
+  custom: (site) =>
+    `Hello ${site.name}, I would like to discuss a custom plant sculpture.\nDesign idea: \nQuantity (minimum 15): \nMy city: `,
+  product: (site, p) =>
+    `Hello ${site.name}, I am interested in the ${p.name}.\nQuantity: \nMy city: \nPlease share availability and price.`,
+};
+
+export const whatsappUrl = (site, text) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+export const telUrl = (site) => `tel:${site.phone}`;
+export const mailUrl = (site, subject) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+
+function enquiryText(ctx, purpose) {
+  if (purpose === 'product' && ctx.product) return ENQUIRY.product(ctx.site, ctx.product);
+  return (ENQUIRY[purpose] ?? ENQUIRY.general)(ctx.site);
+}
+
+function contactButtons(ctx, { purpose = 'general', compact = false } = {}) {
+  const { site } = ctx;
+  const subject = ctx.product ? `Enquiry: ${ctx.product.name}` : purpose === 'custom' ? 'Custom sculpture enquiry' : 'Website enquiry';
+  return html`<div class="contact-buttons${compact ? ' contact-buttons--compact' : ''}">
+    <a class="btn btn--whatsapp" href="${whatsappUrl(site, enquiryText(ctx, purpose))}" target="_blank" rel="noopener" data-magnetic>
+      ${icon('whatsapp')}<span>Chat on WhatsApp</span>
+    </a>
+    <div class="contact-buttons__row">
+      <a class="btn btn--outline" href="${telUrl(site)}">${icon('phone')}<span>Call</span></a>
+      <a class="btn btn--outline" href="${mailUrl(site, subject)}">${icon('mail')}<span>Email</span></a>
+    </div>
+  </div>`;
+}
+
+function actionBar(ctx) {
+  const purpose = ctx.product ? 'product' : ctx.page.id === 'custom-creations' ? 'custom' : 'general';
+  return html`<a class="action-bar__btn action-bar__btn--wa" href="${whatsappUrl(ctx.site, enquiryText(ctx, purpose))}" target="_blank" rel="noopener">
+      ${icon('whatsapp')}<span>WhatsApp</span>
+    </a>
+    <a class="action-bar__btn action-bar__btn--call" href="${telUrl(ctx.site)}">${icon('phone')}<span>Call</span></a>`;
+}
+
+function headerWhatsapp(ctx) {
+  return html`<a class="header__wa" href="${whatsappUrl(ctx.site, enquiryText(ctx, 'general'))}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${icon('whatsapp')}<span class="header__wa-label" aria-hidden="true">WhatsApp us</span></a>`;
+}
+
+function contactList({ site }) {
+  const a = site.address;
+  return html`<ul class="contact-list">
+    <li>${icon('pin')}<div><strong>${site.name}</strong><br>${a.street},<br>${a.locality}, ${a.district},<br>${a.region}, ${a.country}<br>
+      <a class="link-arrow" href="${site.mapsUrl}" target="_blank" rel="noopener">Get directions ${icon('arrow')}</a></div></li>
+    <li>${icon('phone')}<a href="${telUrl(site)}">${site.phoneDisplay}</a></li>
+    <li>${icon('mail')}<a href="${mailUrl(site, 'Website enquiry')}">${site.email}</a></li>
+  </ul>`;
+}
+
+function socialLinks({ site }) {
+  return html`<ul class="socials">${site.socials.map(
+    (s) => html`<li><a href="${s.url}" target="_blank" rel="noopener">${s.label}</a></li>`,
+  )}</ul>`;
+}
+
+/* ---------- Navigation ---------- */
+
+const NAV = [
+  { id: 'index', label: 'Home', href: '/' },
+  { id: 'products', label: 'Products', href: '/products.html' },
+  { id: 'custom-creations', label: 'Custom Creations', href: '/custom-creations.html' },
+  { id: 'gallery', label: 'Gallery', href: '/gallery.html' },
+  { id: 'about', label: 'About Us', href: '/about.html' },
+];
+
+function nav(ctx, { variant = 'menu' } = {}) {
+  const active = ctx.page.id === 'product' ? 'products' : ctx.page.id;
+  return html`<ul class="nav nav--${variant}">${NAV.map(
+    (item, i) => html`<li><a href="${item.href}"${item.id === active ? raw(' aria-current="page"') : ''}>
+      ${variant === 'menu' ? html`<span class="nav__num">0${i + 1}</span>` : ''}<span class="nav__label">${item.label}</span></a></li>`,
+  )}</ul>`;
+}
+
+/* ---------- Products ---------- */
+
+function badge(site, key) {
+  const a = site.availability[key];
+  return html`<span class="badge badge--${a.tone}"><span class="badge__dot"></span>${a.label}</span>`;
+}
+
+function productCard(ctx, p, { sizes = '(max-width: 560px) 46vw, (min-width: 1024px) 400px, 260px', vt = true } = {}) {
+  const ph = p.photos[0];
+  return html`<article class="card" data-reveal>
+    <a class="card__link" href="${productUrl(p.slug)}" data-press>
+      <div class="frame frame--mat">${picture(ctx.images, { image: ph.image, alt: ph.alt, sizes, vtName: vt ? `p-${p.slug}` : null })}</div>
+      <div class="card__body">
+        ${badge(ctx.site, p.availability)}
+        <h3 class="card__title">${p.name}</h3>
+        <p class="card__meta">${p.height ? html`<span>${p.height}</span><span aria-hidden="true">·</span>` : ''}<span>Contact for price</span></p>
+      </div>
+    </a>
+  </article>`;
+}
+
+function rail(ctx, items, label) {
+  return html`<div class="rail" data-rail>
+    <ul class="rail__track" aria-label="${label}">${items.map(
+      (p) => html`<li class="rail__item">${productCard(ctx, p, { sizes: '(max-width: 560px) 68vw, 360px' })}</li>`,
+    )}</ul>
+    <div class="rail__progress" aria-hidden="true"><span class="rail__bar" data-rail-bar></span></div>
+  </div>`;
+}
+
+function featuredProducts(ctx) {
+  return rail(ctx, ctx.products.filter((p) => p.featured), 'Featured creations');
+}
+
+function productGrid(ctx) {
+  return html`<ul class="grid" role="list">${ctx.products.map((p) => html`<li>${productCard(ctx, p)}</li>`)}</ul>`;
+}
+
+const productCount = (ctx) => String(ctx.products.length);
+
+function relatedProducts(ctx) {
+  const others = ctx.products.filter((p) => p.slug !== ctx.product.slug).slice(0, 4);
+  return rail(ctx, others, 'More creations');
+}
+
+function productDetail(ctx) {
+  const p = ctx.product;
+  const { site, images } = ctx;
+  const slides = p.photos.map(
+    (ph, i) => html`<a class="carousel__slide frame frame--mat" href="${largeImageUrl(images, ph.image)}" data-lightbox="product" aria-label="Open photo ${i + 1} of ${p.photos.length}">
+        ${picture(images, { image: ph.image, alt: ph.alt, sizes: '(max-width: 560px) 100vw, (min-width: 1024px) 600px, 560px', eager: i === 0, vtName: i === 0 ? `p-${p.slug}` : null })}
+      </a>`,
+  );
+  const dots = p.photos.length > 1
+    ? html`<div class="carousel__dots" aria-hidden="true">${p.photos.map((_, i) => html`<span class="carousel__dot${i === 0 ? ' is-active' : ''}"></span>`)}</div>`
+    : '';
+  return html`<article class="product">
+    <div class="carousel" data-carousel>
+      <div class="carousel__track">${slides}</div>
+      ${dots}
+    </div>
+    <div class="product__info container">
+      <div class="product__head">
+        ${badge(site, p.availability)}
+        <h1 class="product__title" data-split>${p.name}</h1>
+        <p class="product__price">Contact for price</p>
+      </div>
+      <div class="product__desc" data-reveal>${p.description.map((d) => html`<p>${d}</p>`)}</div>
+      <dl class="specs" data-reveal>
+        ${p.height ? html`<div><dt>Height</dt><dd>${p.height}</dd></div>` : ''}
+        <div><dt>Made from</dt><dd>Living Malpighia on an iron frame</dd></div>
+        <div><dt>Availability</dt><dd>${site.availability[p.availability].label}</dd></div>
+        <div><dt>Price</dt><dd>On request</dd></div>
+      </dl>
+      <div data-reveal>${contactButtons(ctx, { purpose: 'product' })}</div>
+      <p class="note" data-reveal>${icon('truck')}<span>We don't arrange transport. Collect from the nursery or send your own transporter.</span></p>
+    </div>
+  </article>`;
+}
+
+/* ---------- Gallery & images ---------- */
+
+function galleryItems(ctx, items, group) {
+  return items.map((g) =>
+    html`<a class="masonry__item" href="${largeImageUrl(ctx.images, g.image)}" data-lightbox="${group}" data-reveal>
+      ${nativeFrame(ctx.images, g.image, picture(ctx.images, { image: g.image, alt: g.alt, sizes: '(max-width: 560px) 48vw, (min-width: 1024px) 420px, 270px' }), { cls: 'frame--clip' })}
+    </a>`,
+  );
+}
+
+const galleryGrid = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.gallery, 'gallery')}</div>`;
+const galleryPreview = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.gallery.slice(0, 4), 'preview')}</div>`;
+
+/** A hero/feature image from home.json, framed at its native ratio. */
+// clip: "up" = full wipe reveal on scroll; "soft" = starts mostly visible (used for the
+// LCP hero image so it is painted immediately and only the edges animate).
+function homeImage(ctx, { slot, sizes = '(max-width: 560px) 100vw, 560px', eager = false, parallax = false, clip = 'up', cls = '' }) {
+  const img = ctx.home[slot];
+  const inner = picture(ctx.images, { image: img.image, alt: img.alt, sizes, eager });
+  const attrs = `data-clip="${clip}"${parallax ? ' data-parallax' : ''}`;
+  return nativeFrame(ctx.images, img.image, inner, { cls: `frame--clip ${cls}`, attrs });
+}
+
+const homeCaption = (ctx, { slot }) => ctx.home[slot].caption ?? '';
+
+/* ---------- SEO ---------- */
+
+function jsonLd({ site, page }) {
+  if (!['index', 'about'].includes(page.id)) return raw('');
+  const a = site.address;
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: site.name,
+    description: 'Decorative living plant sculptures grown from Malpighia plants on hand-made iron frameworks.',
+    url: site.url,
+    telephone: site.phone,
+    email: site.email,
+    image: `${site.url}/images/horse-960.jpg`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: a.street,
+      addressLocality: a.locality,
+      addressRegion: a.region,
+      addressCountry: a.countryCode,
+    },
+    sameAs: site.socials.map((s) => s.url).filter((u) => u.startsWith('http')),
+  };
+  return raw(`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
+}
+
+const year = () => String(new Date().getFullYear());
+
+export const blocks = {
+  nav,
+  headerWhatsapp,
+  actionBar,
+  contactButtons,
+  contactList,
+  socialLinks,
+  featuredProducts,
+  productGrid,
+  productCount,
+  productDetail,
+  relatedProducts,
+  galleryGrid,
+  galleryPreview,
+  homeImage,
+  homeCaption,
+  icon: (_ctx, { name }) => icon(name),
+  jsonLd,
+  year,
+};

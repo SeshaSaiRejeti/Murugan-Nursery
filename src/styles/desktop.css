@@ -1,0 +1,795 @@
+/* Tablet and desktop layouts.
+   Everything here sits inside a min-width (or fine-pointer) media query, so phones keep the
+   mobile layout exactly as it is. Same tokens, type and motion; the page simply opens up:
+   - 768px+  tablet: wider column, more items per row
+   - 1024px+ desktop: inline navigation, two-column compositions, larger type, no bottom bar */
+
+/* ---------- Mouse & trackpad niceties (any width) ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  [data-lightbox] {
+    cursor: zoom-in;
+  }
+
+  .lightbox__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-top: -28px;
+    border-radius: 50%;
+    background: rgba(237, 230, 214, 0.1);
+    color: var(--cream);
+    transition:
+      transform var(--dur-micro) var(--ease-snap),
+      background-color var(--dur-ui) var(--ease-out),
+      opacity var(--dur-ui) var(--ease-out);
+  }
+
+  .lightbox__nav .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .lightbox__nav:hover {
+    background: rgba(237, 230, 214, 0.2);
+  }
+
+  .lightbox__nav:active {
+    transform: scale(0.94);
+  }
+
+  .lightbox__nav:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .lightbox__nav--prev {
+    left: 24px;
+  }
+
+  .lightbox__nav--next {
+    right: 24px;
+  }
+
+  .lightbox.is-single .lightbox__nav {
+    display: none;
+  }
+
+  .masonry__item:hover .frame {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Tablet ---------- */
+
+@media (min-width: 768px) {
+  :root {
+    --col: 760px;
+    --gutter: 32px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 20px;
+  }
+
+  .rail__item {
+    flex-basis: 42%;
+  }
+
+  .masonry {
+    columns: 3;
+    column-gap: 16px;
+  }
+
+  .masonry__item {
+    margin-bottom: 16px;
+  }
+
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .steps {
+    max-width: 600px;
+  }
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 1024px) {
+  :root {
+    --col: 1320px;
+    --gutter: 56px;
+    --header-h: 80px;
+  }
+
+  body {
+    font-size: 1.0625rem;
+  }
+
+  /* Type scale opens up; same families, weights and tracking as mobile. */
+  .display {
+    font-size: clamp(3.6rem, 5.4vw, 6rem);
+    line-height: 0.95;
+  }
+
+  .display--sm {
+    font-size: clamp(3.6rem, 5vw, 5.4rem);
+    line-height: 1;
+  }
+
+  .h2 {
+    font-size: clamp(2.6rem, 3.5vw, 3.6rem);
+    line-height: 1.04;
+  }
+
+  .statement {
+    font-size: clamp(2.2rem, 3vw, 3.1rem);
+    line-height: 1.18;
+  }
+
+  .statement--sm {
+    font-size: clamp(1.9rem, 2.4vw, 2.5rem);
+  }
+
+  .lead {
+    font-size: 1.2rem;
+    max-width: 40ch;
+  }
+
+  .eyebrow {
+    font-size: 0.76rem;
+    margin-bottom: 18px;
+  }
+
+  .section {
+    padding-block: 128px;
+  }
+
+  .section--tight {
+    padding-block: 16px 104px;
+  }
+
+  .section-head {
+    margin-bottom: 48px;
+  }
+
+  /* ----- Header: inline navigation + WhatsApp pill; the menu overlay is mobile only ----- */
+
+  .header__inner {
+    gap: 40px;
+  }
+
+  .logo {
+    gap: 12px;
+  }
+
+  .logo__mark img {
+    height: 50px;
+  }
+
+  .logo__text {
+    font-size: 1.3rem;
+  }
+
+  .header__nav {
+    display: block;
+    margin-left: auto;
+  }
+
+  .nav--header {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav--header a {
+    position: relative;
+    display: block;
+    padding: 10px 14px;
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color var(--dur-micro) var(--ease-snap);
+  }
+
+  .nav--header a::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 3px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform var(--dur-ui) var(--ease-snap);
+  }
+
+  .nav--header a:hover {
+    color: var(--ink);
+  }
+
+  .nav--header a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .nav--header a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .nav--header a[aria-current='page']::after {
+    transform: scaleX(1);
+    background: var(--marigold);
+  }
+
+  .menu-toggle,
+  .menu {
+    display: none;
+  }
+
+  .header__wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: auto;
+    height: 48px;
+    padding: 0 22px 0 18px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .header__wa-label {
+    display: inline;
+  }
+
+  /* The floating WhatsApp/Call bar is a thumb-reach pattern; desktop has the header pill. */
+  .action-bar {
+    display: none;
+  }
+
+  /* ----- Hero: headline left, the sculpture standing tall on the right ----- */
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(40px, 5vw, 96px);
+    width: min(100%, var(--col));
+    min-height: min(100svh, 1000px);
+    margin-inline: auto;
+    padding: calc(var(--header-h) + 24px) var(--gutter) 56px;
+  }
+
+  .hero > .container {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hero .display {
+    margin-bottom: 28px;
+  }
+
+  .hero__ctas {
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .hero__figure {
+    gap: 18px;
+    margin-top: 0;
+  }
+
+  .hero__frame {
+    width: auto;
+    height: clamp(460px, calc(100svh - var(--header-h) - 104px), 800px);
+  }
+
+  .hero__ruler ol {
+    font-size: 0.68rem;
+  }
+
+  .hero__caption {
+    right: -22px;
+    bottom: 48px;
+  }
+
+  .tag {
+    padding: 10px 18px;
+    font-size: 0.84rem;
+  }
+
+  /* ----- Intro statement: centred, editorial ----- */
+
+  .intro .statement {
+    max-width: 28ch;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  /* ----- Product rails: all featured pieces in one row (scrolls only if there are more) ----- */
+
+  .rail__track {
+    gap: 28px;
+  }
+
+  .rail__item {
+    flex-basis: calc((100% - 3 * 28px) / 4);
+  }
+
+  .rail:not(:has(.rail__item:nth-child(5))) .rail__progress {
+    display: none;
+  }
+
+  .card__body {
+    gap: 8px;
+    padding-top: 18px;
+  }
+
+  .card__title {
+    font-size: 1.3rem;
+  }
+
+  .card__meta {
+    font-size: 0.86rem;
+  }
+
+  .card__link:hover {
+    transform: translateY(-6px);
+  }
+
+  /* ----- Process: heading pinned on the left while the steps grow on the right ----- */
+
+  .process .container {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    column-gap: clamp(48px, 7vw, 128px);
+  }
+
+  .process__intro {
+    position: sticky;
+    top: calc(var(--header-h) + 56px);
+  }
+
+  .process .h2 {
+    margin-bottom: 0;
+  }
+
+  .process__body {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .steps {
+    max-width: 620px;
+  }
+
+  .step {
+    padding-bottom: 72px;
+  }
+
+  .step__num {
+    font-size: 1.05rem;
+  }
+
+  .step__title {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .step p {
+    max-width: 46ch;
+    font-size: 1.06rem;
+  }
+
+  .ruler__marks {
+    font-size: 0.66rem;
+  }
+
+  /* ----- Custom creations teaser ----- */
+
+  .custom-cta__card {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: clamp(48px, 7vw, 112px);
+    padding: 28px clamp(40px, 6vw, 96px) 28px 28px;
+    border-radius: 32px;
+  }
+
+  .custom-cta__body .h2 {
+    font-size: clamp(2.4rem, 3.3vw, 3.4rem);
+    margin-bottom: 20px;
+  }
+
+  .custom-cta__body p {
+    max-width: 44ch;
+    margin-bottom: 28px;
+    font-size: 1.1rem;
+  }
+
+  .custom-cta__body .eyebrow {
+    margin-bottom: 18px;
+  }
+
+  .custom-cta__body .eyebrow::before {
+    display: block;
+  }
+
+  /* ----- Records band ----- */
+
+  .records {
+    padding-block: 144px;
+  }
+
+  .records .h2 {
+    max-width: 18ch;
+    font-size: clamp(2.8rem, 4.2vw, 4.4rem);
+    margin-bottom: 24px;
+  }
+
+  .records__detail {
+    max-width: 54ch;
+    font-size: 1.12rem;
+  }
+
+  .stats {
+    gap: 48px;
+    margin-top: 88px;
+    padding-top: 44px;
+  }
+
+  .stat {
+    gap: 12px;
+  }
+
+  .stat__num {
+    font-size: clamp(3.6rem, 5.6vw, 5.6rem);
+  }
+
+  .stat__label {
+    font-size: 0.95rem;
+  }
+
+  /* ----- Gallery ----- */
+
+  .masonry {
+    column-gap: 24px;
+  }
+
+  .masonry__item {
+    margin-bottom: 24px;
+  }
+
+  .masonry__item .frame {
+    border-radius: var(--radius);
+  }
+
+  .gallery-preview .masonry {
+    columns: 4;
+  }
+
+  /* ----- About teaser: photo left, story right ----- */
+
+  .about-teaser .container {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    column-gap: clamp(48px, 7vw, 128px);
+  }
+
+  .about-teaser__media {
+    width: 100%;
+    max-width: 500px;
+    margin: 0;
+  }
+
+  .about-teaser__body p {
+    max-width: 50ch;
+  }
+
+  .about-teaser .h2 {
+    margin-bottom: 20px;
+  }
+
+  .why {
+    margin: 32px 0 36px;
+  }
+
+  .why li {
+    padding-block: 16px;
+  }
+
+  /* ----- Contact: intro and buttons left, address card right ----- */
+
+  .contact .container:has(.contact__card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(48px, 8vw, 144px);
+  }
+
+  .contact .container:has(.contact__card) > :not(.contact__card) {
+    grid-column: 1;
+  }
+
+  .contact__card {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    margin-top: 0;
+    padding: 40px;
+    border-radius: var(--radius-l);
+  }
+
+  .contact .container:not(:has(.contact__card)) {
+    text-align: center;
+  }
+
+  .contact .container:not(:has(.contact__card)) .lead {
+    margin-inline: auto;
+  }
+
+  .contact .h2 {
+    margin-bottom: 18px;
+  }
+
+  .contact-buttons {
+    max-width: 460px;
+    margin-top: 36px;
+  }
+
+  .contact .container:not(:has(.contact__card)) .contact-buttons {
+    margin-inline: auto;
+  }
+
+  .contact-list {
+    gap: 22px;
+    font-size: 1rem;
+  }
+
+  /* ----- Footer ----- */
+
+  .footer {
+    padding: 128px 0 40px;
+  }
+
+  .footer .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(48px, 8vw, 144px);
+  }
+
+  .footer__logo {
+    grid-column: 1;
+    margin-bottom: 36px;
+  }
+
+  .footer__logo img {
+    height: 116px;
+  }
+
+  .footer__statement {
+    grid-column: 1;
+    max-width: 12ch;
+    margin-bottom: 0;
+    font-size: clamp(2.6rem, 3.8vw, 3.8rem);
+  }
+
+  .footer__grid {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-self: end;
+    gap: 48px;
+  }
+
+  .footer__bottom {
+    grid-column: 1 / -1;
+    margin-top: 96px;
+    padding-top: 24px;
+  }
+
+  /* ----- Inner page heroes: headline left, lead right ----- */
+
+  .page-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: clamp(48px, 7vw, 128px);
+    padding-top: calc(var(--header-h) + 88px);
+    padding-bottom: 64px;
+  }
+
+  .page-hero .eyebrow {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .page-hero .display {
+    margin-bottom: 0;
+  }
+
+  .page-hero .lead {
+    padding-bottom: 10px;
+  }
+
+  /* ----- Product catalogue ----- */
+
+  .grid {
+    gap: 64px 32px;
+  }
+
+  /* ----- Product detail: photo pinned left, details right ----- */
+
+  .back-link {
+    margin-top: calc(var(--header-h) + 28px);
+    margin-bottom: 28px;
+  }
+
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(48px, 7vw, 128px);
+    width: min(100%, var(--col));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .carousel {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    justify-self: end;
+    width: 100%;
+    /* Keep the whole 3:4 photo inside the viewport. */
+    max-width: min(620px, calc((100svh - var(--header-h) - 96px) * 0.75));
+  }
+
+  .carousel__track {
+    border-radius: var(--radius-l);
+  }
+
+  .product__info {
+    width: auto;
+    max-width: 540px;
+    margin: 0;
+    padding: 24px 0 0;
+  }
+
+  .product__head {
+    gap: 16px;
+  }
+
+  .product__title {
+    font-size: clamp(2.8rem, 4vw, 4.2rem);
+  }
+
+  .product__price {
+    font-size: 1.1rem;
+  }
+
+  .product__desc {
+    margin-top: 28px;
+    font-size: 1.08rem;
+  }
+
+  .specs {
+    margin-top: 32px;
+  }
+
+  .specs > div {
+    padding-block: 15px;
+    font-size: 0.98rem;
+  }
+
+  /* ----- Custom creations: terms and FAQ ----- */
+
+  .facts {
+    gap: 20px;
+  }
+
+  .fact {
+    min-height: 220px;
+    padding: 28px;
+    border-radius: var(--radius-l);
+  }
+
+  .fact__num {
+    font-size: clamp(3.2rem, 4.4vw, 4.4rem);
+  }
+
+  .fact__num--word {
+    font-size: clamp(2.2rem, 2.8vw, 2.8rem);
+  }
+
+  .fact__label {
+    font-size: 0.95rem;
+  }
+
+  .faq .container {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(48px, 7vw, 128px);
+  }
+
+  .faq .eyebrow {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .faq .h2 {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .faq__list {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    border-top: 1px solid var(--line);
+  }
+
+  .faq__item summary {
+    padding-block: 24px;
+    font-size: 1.12rem;
+  }
+
+  .faq__answer {
+    padding-bottom: 24px;
+    max-width: 60ch;
+  }
+
+  /* ----- About story: photo pinned beside the text ----- */
+
+  .story {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: clamp(48px, 7vw, 128px);
+  }
+
+  .story__media {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+    max-width: 520px;
+  }
+
+  .story__text {
+    gap: 22px;
+    max-width: 58ch;
+    padding-top: 12px;
+  }
+
+  /* ----- Lightbox: more room around the photo ----- */
+
+  .lightbox__slide {
+    padding: 88px 112px 40px;
+  }
+
+  .lightbox__slide img {
+    max-height: calc(100svh - 128px);
+  }
+
+  .lightbox__bar {
+    padding: 20px 28px;
+  }
+}
+
+/* Large screens: a touch more air, never wider than the content column. */
+@media (min-width: 1600px) {
+  :root {
+    --col: 1440px;
+    --gutter: 64px;
+  }
+}

@@ -1,0 +1,30 @@
+<!-- @include icons -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="header" data-header>
+  <div class="header__inner">
+    <a class="logo" href="/" aria-label="{{ site.name }}, home">
+      <picture class="logo__mark">
+        <source type="image/webp" srcset="/brand/logo-96.webp 1x, /brand/logo-192.webp 2x">
+        <img src="/brand/logo-96.png" srcset="/brand/logo-192.png 2x" width="73" height="96" alt="" decoding="async">
+      </picture>
+      <span class="logo__text">Murugan <em>Nursery</em></span>
+    </a>
+    <nav class="header__nav" aria-label="Primary"><!-- @block nav {"variant":"header"} --></nav>
+    <div class="header__actions">
+      <!-- @block headerWhatsapp -->
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span class="visually-hidden" data-menu-label>Open menu</span>
+        <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" data-menu inert>
+  <div class="menu__inner">
+    <nav aria-label="Main"><!-- @block nav {"variant":"menu"} --></nav>
+    <div class="menu__foot">
+      <p class="menu__label">Pottilanka, Kadiyam · Andhra Pradesh</p>
+      <!-- @block contactButtons {"compact":true} -->
+    </div>
+  </div>
+</div>
