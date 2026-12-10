@@ -1,11 +1,6 @@
 {
   "photos": [
     {
-      "photo": "/uploads/gallery-20261210151540-1.webp",
-      "caption": "Test photo (will be removed)",
-      "show_on_home": false
-    },
-    {
       "photo": "/uploads/ganesha.jpg",
       "caption": "Lord Ganesha form in living Malpighia, displayed in a white stone bowl",
       "show_on_home": true
