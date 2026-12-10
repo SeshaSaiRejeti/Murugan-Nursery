@@ -1,6 +1,21 @@
 {
   "photos": [
     {
+      "photo": "/uploads/gallery-20261210163743-2.webp",
+      "caption": "",
+      "show_on_home": true
+    },
+    {
+      "photo": "/uploads/gallery-20261210163743-1.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
+      "photo": "/uploads/gallery-20261210163743-3.webp",
+      "caption": "",
+      "show_on_home": false
+    },
+    {
       "photo": "/uploads/ganesha.jpg",
       "caption": "Lord Ganesha form in living Malpighia, displayed in a white stone bowl",
       "show_on_home": true
@@ -18,7 +33,7 @@
     {
       "photo": "/uploads/guitar.jpg",
       "caption": "Guitar sculpture in living Malpighia with strings",
-      "show_on_home": true
+      "show_on_home": false
     },
     {
       "photo": "/uploads/tiered-topiary.jpg",
