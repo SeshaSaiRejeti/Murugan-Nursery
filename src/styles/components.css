@@ -399,6 +399,16 @@
   white-space: nowrap;
 }
 
+/* Unlabelled marks (main photo has no recorded height): small ticks at the same spacing. */
+.hero__ruler li:empty::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 1.5px;
+  background: var(--ink-3);
+  opacity: 0.6;
+}
+
 .hero__caption {
   position: absolute;
   right: calc(var(--gutter) + 10px);

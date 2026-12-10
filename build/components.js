@@ -291,6 +291,23 @@ function homeImage(ctx, { slot, sizes = '(max-width: 560px) 100vw, 560px', eager
 
 const homeCaption = (ctx, { slot }) => ctx.home[slot].caption ?? '';
 
+const RULER_MARKS = 6;
+/**
+ * Marks on the ruler beside the main home photo. They are labelled only when the photo is of a
+ * product with a known height (the top mark is that height), so the ruler never suggests a
+ * size nobody has confirmed. Unlabelled marks keep the same spacing, so the layout is unchanged.
+ */
+function heroRuler(ctx) {
+  const product = ctx.products.find((p) => p.photos.some((ph) => ph.image === ctx.home.hero.image));
+  const height = parseFloat(product?.height);
+  const label = (i) => {
+    if (!Number.isFinite(height)) return '';
+    const value = Math.round((height * (RULER_MARKS - i)) / RULER_MARKS * 2) / 2; // nearest half foot
+    return `${value} ft`;
+  };
+  return html`<ol>${Array.from({ length: RULER_MARKS }, (_, i) => html`<li>${label(i)}</li>`)}</ol>`;
+}
+
 /* ---------- SEO ---------- */
 
 function jsonLd(ctx) {
@@ -338,6 +355,7 @@ export const blocks = {
   galleryPreview,
   homeImage,
   homeCaption,
+  heroRuler,
   icon: (_ctx, { name }) => icon(name),
   jsonLd,
   year,
