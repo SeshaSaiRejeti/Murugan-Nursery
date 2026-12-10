@@ -1,6 +1,7 @@
 // Render functions for every data-driven piece of markup. Each block receives the page
 // context ({ site, products, gallery, home, images, page, product }) and returns SafeHtml.
 import { html, raw } from './html.js';
+import { RECENT_COUNT, HOME_GALLERY_COUNT } from './rules.js';
 
 /* ---------- Primitives ---------- */
 
@@ -161,7 +162,6 @@ function rail(ctx, items, label) {
 }
 
 /** "Recent creations": the newest products (sorted newest first when the content loads). */
-const RECENT_COUNT = 4;
 function featuredProducts(ctx) {
   return rail(ctx, ctx.products.slice(0, RECENT_COUNT), 'Recent creations');
 }
@@ -226,7 +226,7 @@ const galleryGrid = (ctx) => html`<div class="masonry">${galleryItems(ctx, ctx.g
 /** Home page gallery: photos ticked "Show on home page" (first four), else the first four. */
 function galleryPreview(ctx) {
   const picked = ctx.gallery.filter((g) => g.home);
-  const items = (picked.length ? picked : ctx.gallery).slice(0, 4);
+  const items = (picked.length ? picked : ctx.gallery).slice(0, HOME_GALLERY_COUNT);
   return html`<div class="masonry">${galleryItems(ctx, items, 'preview')}</div>`;
 }
 

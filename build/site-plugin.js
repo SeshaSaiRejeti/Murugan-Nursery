@@ -2,7 +2,8 @@
 //  - Generates one products/<slug>.html shell per product from src/templates/product.html
 //  - Renders @page/@include/@block/{{token}} markup in every HTML entry (dev and build)
 //  - Watches content/partials and live-reloads the browser
-//  - Emits sitemap.xml and robots.txt on build
+//  - Builds the owner's console (admin/index.html, code in src/admin/)
+//  - Emits sitemap.xml, robots.txt and version.json on build
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { resolve, relative, sep } from 'node:path';
 import { loadContent } from './data.js';
@@ -11,6 +12,7 @@ import { blocks, configureBase } from './components.js';
 
 const ROOT = process.cwd();
 const STATIC_PAGES = ['index', 'products', 'custom-creations', 'gallery', 'about'];
+const CONSOLE_PAGE = 'admin/index';
 const PRODUCT_DIR = resolve(ROOT, 'products');
 const PRODUCT_TEMPLATE = resolve(ROOT, 'src/templates/product.html');
 // Preview deployments (e.g. GitHub Pages before launch) set SITE_NOINDEX=1 so search engines
@@ -74,7 +76,7 @@ export function sitePages() {
     config() {
       const productPages = generateProductPages(loadContent());
       const input = Object.fromEntries(
-        [...STATIC_PAGES, ...productPages].map((name) => [name.replace('/', '-'), resolve(ROOT, `${name}.html`)]),
+        [...STATIC_PAGES, ...productPages, CONSOLE_PAGE].map((name) => [name.replace('/', '-'), resolve(ROOT, `${name}.html`)]),
       );
       return { build: { rolldownOptions: { input } } };
     },
@@ -112,7 +114,13 @@ export function sitePages() {
         fileName: 'robots.txt',
         source: NOINDEX
           ? 'User-agent: *\nDisallow: /\n'
-          : `User-agent: *\nAllow: /\n\nSitemap: ${content.site.url}/sitemap.xml\n`,
+          : `User-agent: *\nDisallow: /admin/\n\nSitemap: ${content.site.url}/sitemap.xml\n`,
+      });
+      // The console polls this to tell the owner when a saved change is live on the site.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ commit: process.env.GITHUB_SHA || 'local', builtAt: new Date().toISOString() }),
       });
     },
   };

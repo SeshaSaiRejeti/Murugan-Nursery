@@ -5,21 +5,14 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { imageKey, MANIFEST } from './image-key.js';
+import { AVAILABILITY, text, isLink, withCountryCode, isPhoneNumber, paragraphs } from './rules.js';
 
 const ROOT = process.cwd();
 const CONTENT = resolve(ROOT, 'src/content');
 
-/** The four availability labels the console offers (fixed wording and badge colour). */
-export const AVAILABILITY = {
-  available: { label: 'Available Now', tone: 'green' },
-  limited: { label: 'Limited Availability', tone: 'marigold' },
-  unavailable: { label: 'Currently Unavailable', tone: 'muted' },
-  'made-to-order': { label: 'Made to Order', tone: 'soil' },
-};
+export { AVAILABILITY };
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
-const text = (value) => (typeof value === 'string' ? value.trim() : '');
-const isLink = (url) => /^https?:\/\/\S+$/i.test(text(url));
 
 function fail(message) {
   throw new Error(`[content] ${message}`);
@@ -31,20 +24,10 @@ function summary(paragraph, max = 160) {
   return first.length <= max ? first : `${first.slice(0, max - 1).trimEnd()}…`;
 }
 
-function digits(value) {
-  return text(value).replace(/\D+/g, '');
-}
-
-/** Indian numbers typed without a country code get +91. */
-function withCountryCode(number) {
-  const d = digits(number);
-  return d.length === 10 ? `91${d}` : d;
-}
-
 function loadSettings(raw) {
   const name = text(raw.name) || fail('Business details: the business name is empty');
+  if (!isPhoneNumber(raw.phone)) fail('Business details: the phone number looks incomplete');
   const phoneDigits = withCountryCode(raw.phone);
-  if (phoneDigits.length < 11) fail('Business details: the phone number looks incomplete');
   const whatsapp = withCountryCode(raw.whatsapp || raw.phone);
   return {
     name,
@@ -107,7 +90,7 @@ export function loadContent() {
       const raw = readJson(resolve(CONTENT, 'products', file));
       const name = text(raw.name) || fail(`Product "${slug}": the name is empty`);
       if (!AVAILABILITY[raw.availability]) fail(`Product "${name}": choose an availability`);
-      const description = text(raw.description).split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+      const description = paragraphs(raw.description);
       if (!description.length) fail(`Product "${name}": the description is empty`);
       const photos = (raw.photos ?? []).filter((p) => text(typeof p === 'string' ? p : p?.photo));
       if (!photos.length) fail(`Product "${name}": add at least one photo`);
