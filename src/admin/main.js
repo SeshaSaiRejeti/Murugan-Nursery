@@ -29,16 +29,9 @@ function takeCodeFromLink() {
 }
 
 function savedCode() {
-  const code = localStorage.getItem(TOKEN_KEY);
-  if (code) return code;
-  // Phones that signed in to the earlier console keep working.
-  try {
-    const old = JSON.parse(localStorage.getItem('sveltia-cms.user'))?.token;
-    if (old) localStorage.setItem(TOKEN_KEY, old);
-    return old ?? null;
-  } catch {
-    return null;
-  }
+  // Codes left by the old test console are never used: they are usually expired test tokens.
+  localStorage.removeItem('sveltia-cms.user');
+  return localStorage.getItem(TOKEN_KEY);
 }
 
 async function signOut() {
@@ -52,7 +45,6 @@ async function signOut() {
   });
   if (answer !== 'out') return;
   localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem('sveltia-cms.user');
   start();
 }
 
@@ -76,7 +68,6 @@ async function start(problem) {
     console.error(error);
     if (error.kind === 'login' || error.kind === 'not-allowed') {
       localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem('sveltia-cms.user');
       start(error.kind === 'login' ? 'This login no longer works. Ask your website developer for a new login link.' : describeError(error));
       return;
     }
