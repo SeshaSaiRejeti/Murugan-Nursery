@@ -1,6 +1,11 @@
 {
   "photos": [
     {
+      "photo": "/uploads/product-20261210182755-2.webp",
+      "caption": "Ball Sculpture",
+      "show_on_home": false
+    },
+    {
       "photo": "/uploads/gallery-20261210182312-1.webp",
       "caption": "",
       "show_on_home": true
