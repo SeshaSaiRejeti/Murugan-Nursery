@@ -27,6 +27,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Re-encoding photos is the slow part of the build: keep the results between runs, so
+      # only new or changed photos are processed (the optimiser checks content hashes).
+      - uses: actions/cache@v4
+        with:
+          path: public/images
+          key: images-${{ hashFiles('src/assets/originals/**', 'scripts/optimize-images.mjs') }}
+          restore-keys: images-
       - name: Build
         run: npm run build
         env:
