@@ -1,8 +1,8 @@
 {
   "name": "Murugan Nursery",
-  "phone": "+91 00000 00000",
-  "whatsapp": "+91 00000 00000",
-  "email": "hello@murugannursery.in",
+  "phone": "+91 9676992539",
+  "whatsapp": "",
+  "email": "murugannursery601@gmail.com",
   "years_experience": 4,
   "street": "Ramalayam Road, Pottilanka",
   "area": "Kadiyam Mandal",
@@ -10,6 +10,15 @@
   "state": "Andhra Pradesh",
   "country": "India",
   "maps_url": "https://www.google.com/maps/search/?api=1&query=Murugan+Nursery+Ramalayam+Road+Pottilanka+Kadiyam",
-  "socials": [],
+  "socials": [
+    {
+      "platform": "Instagram",
+      "url": "https://www.instagram.com/farmer_of_konaseema?vrfl=d3FwNHE2YXF2bGRz&utm_source=qr"
+    },
+    {
+      "platform": "YouTube",
+      "url": "https://youtube.com/@dhanarajgreenart?si=p0Z4ArlNzzlLHp1I"
+    }
+  ],
   "website_url": "https://murugannursery.in"
 }
